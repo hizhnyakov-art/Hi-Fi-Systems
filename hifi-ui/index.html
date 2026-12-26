@@ -80,7 +80,7 @@ html{font-size:13px}
   box-shadow:inset 0 0 2.5rem rgba(88,245,220,.13),0 0 0 1px var(--line),inset 0 0 0 1px #0a2a27;
   font-family:"Courier New",ui-monospace,monospace;text-shadow:0 0 .5rem var(--vfd-glow);position:relative;overflow:hidden;
   display:flex;flex-direction:column;gap:.5rem;min-height:0}
-#vfd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+#vfd::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
 .vrow{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
 #v-src{font-size:3.6rem;font-weight:bold;line-height:1;letter-spacing:.1em}
 #v-time{font-size:3.6rem;line-height:1;font-variant-numeric:tabular-nums}
@@ -93,7 +93,7 @@ html{font-size:13px}
 #flags b{font-weight:normal;color:var(--vfd-dim);text-shadow:none}
 #flags b.on{color:var(--vfd);text-shadow:0 0 .5rem var(--vfd-glow)}
 #specbox{flex:1;min-height:8rem;position:relative}
-#spec{position:absolute;inset:0;width:100%;height:100%;display:block}
+#spec{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 #prog{height:.9rem;border:1px solid #0f4a44;cursor:pointer;position:relative;flex:none}
 #prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--vfd);box-shadow:0 0 .6rem var(--vfd-glow)}
 .vfd-foot{display:flex;justify-content:space-between;font-size:1.05rem;color:#3fb3a3}
@@ -121,15 +121,15 @@ html{font-size:13px}
 #colD{display:flex;flex-direction:column;gap:.8rem;min-height:0}
 #volsec{flex:none}
 #vol{display:flex;align-items:center;gap:1rem;justify-content:center;flex:1;min-height:0}
-.knobwrap{position:relative;height:16rem;aspect-ratio:1;flex:none}
-#ring{position:absolute;inset:0;width:100%;height:100%}
-#knob{position:absolute;inset:13%;border-radius:50%;touch-action:none;cursor:grab;outline:none;
+.knobwrap{position:relative;height:16rem;width:16rem;aspect-ratio:1;flex:none}
+#ring{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+#knob{position:absolute;top:13%;right:13%;bottom:13%;left:13%;border-radius:50%;touch-action:none;cursor:grab;outline:none;
   background:
     repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 2deg,rgba(0,0,0,.12) 2deg 4deg),
     radial-gradient(circle at 35% 30%,#6a6e73,#2a2c2f 55%,#141517);
   box-shadow:0 .5rem 1rem #000,inset 0 0 0 .2rem #0a0a0b,inset 0 .15rem 0 rgba(255,255,255,.3)}
 #knob:focus-visible{box-shadow:0 0 0 2px var(--amber),0 .5rem 1rem #000}
-#knob i{position:absolute;inset:0;border-radius:50%;transform:rotate(var(--a,-135deg))}
+#knob i{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;transform:rotate(var(--a,-135deg))}
 #knob i::after{content:"";position:absolute;left:50%;top:7%;width:.45rem;height:22%;margin-left:-.225rem;background:#f0f1f2;border-radius:1px;box-shadow:0 0 .3rem rgba(255,255,255,.4)}
 .volside{display:flex;flex-direction:column;gap:.5rem;align-self:stretch;justify-content:center;flex:1;max-width:11rem}
 #volnum{font:bold 3rem/1 "Courier New",monospace;color:var(--vfd);background:#010605;border:.2rem solid #000;box-shadow:0 0 0 1px var(--line);padding:.5rem;text-align:center;text-shadow:0 0 .5rem var(--vfd-glow)}
@@ -141,7 +141,7 @@ html{font-size:13px}
 input[type=file]{display:none}
 #toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;color:var(--vfd);border:1px solid #0f3b38;padding:.6rem 1.2rem;border-radius:3px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;text-transform:none;letter-spacing:0;font-size:1.2rem}
 #toast.show{opacity:1}
-#drop{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;font-size:3rem;color:var(--vfd);z-index:8;border:.3rem dashed var(--vfd)}
+#drop{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;font-size:3rem;color:var(--vfd);z-index:8;border:.3rem dashed var(--vfd)}
 #drop.show{display:flex}
 #unit.standby #vfd,#unit.standby #eq,#unit.standby #volsec{filter:brightness(.25) saturate(.3)}
 
@@ -153,7 +153,7 @@ input[type=file]{display:none}
 #logo{font-size:2.2rem}
 #vfd{height:19rem}
 #colA{order:2}#vfd{order:1}#colD{order:3}#colC{order:4}
-.knobwrap{height:13rem}
+.knobwrap{height:13rem;width:13rem}
 #hdr{order:0}
 .fader{min-height:11rem}
 #colD #plsec{min-height:14rem}
@@ -174,12 +174,103 @@ input[type=file]{display:none}
   #logo{font-size:3rem}
   #colA,#vfd,#colC,#colD{order:0;height:auto;min-height:0}
   #vfd{height:auto}
-  .knobwrap{height:100%}
+  .knobwrap{height:100%;width:auto}
   #vol{flex:1}
   #volsec{flex:1.15}
   #colD #plsec{min-height:0}
   .fader{min-height:0}
 }
+
+/* ---------- совместимость с Safari 12 / iOS 12: flex-gap (появился в Safari 14.1). JS ставит html.nfg ---------- */
+@media not all and (min-width:1100px) and (min-aspect-ratio:2/1){
+  html.nfg:not(.tab) #unit>*+*{margin-top:.8rem}
+  html.nfg:not(.tab) #colA>*+*{margin-top:.8rem}
+  html.nfg #colD>*+*{margin-top:.8rem}
+}
+html.nfg .sec>*+*{margin-top:.5rem}
+html.nfg .cap::before{margin-right:.6rem} html.nfg .cap::after{margin-left:.6rem} html.nfg .cap em{margin-left:.6rem}
+html.nfg #hdr>*+*{margin-left:1.4rem} html.nfg #badges>*+*{margin-left:.6rem}
+html.nfg #vfd>*+*{margin-top:.5rem} html.nfg .vrow>*+*{margin-left:1rem} html.nfg #flags>*+*{margin-left:1.1rem}
+html.nfg .band>*+*{margin-top:.3rem}
+html.nfg #vol>*+*{margin-left:1rem} html.nfg .volside>*+*{margin-top:.5rem}
+html.nfg #vslbar>*+*{margin-left:12px}
+html.nfg .btn>*+*{margin-left:.4rem}
+
+/* ---------- iPad: два режима (классы на <html>: tab + vc|vw ставит JS) ---------- */
+#b-view,#finish{border:1px solid var(--line);padding:.35rem .7rem;font-size:.9rem;border-radius:2px}
+#b-view{display:none;color:var(--vfd);border-color:var(--vfd)}
+#srcdd,#srcpop,#b-drEq,#vslbar{display:none}
+html.tab{font-size:12px}
+html.tab,html.tab body{height:100%;overflow:hidden}
+html.tab #unit{max-width:none;height:100%;min-height:0;padding:8px;display:grid;grid-gap:8px;gap:8px;position:relative;overflow:hidden}
+html.tab #b-view{display:block}
+html.tab #colA,html.tab #modsec,html.tab #modgrp,html.tab #colD{display:contents}
+html.tab #hdr{grid-column:1/-1;grid-row:1;min-height:0;padding-bottom:4px}
+html.tab #logo{font-size:2rem}
+html.tab #modsec>.cap,html.tab #trsec>.cap{display:none}
+html.tab #vfd,html.tab #colC,html.tab #srcsec,html.tab #volsec,html.tab #plsec,html.tab #trsec{min-height:0;min-width:0;overflow:hidden}
+html.tab #vfd{height:auto}
+html.tab .fader{min-height:0}
+html.tab #plsec{margin-top:0}
+html.tab #trgrp{grid-template-columns:repeat(6,1fr)}
+html.tab .tr .btn{font-size:1.5rem}
+html.tab #modgrp .btn,html.tab .btn.sm{font-size:.85rem;min-height:0;padding:0 2px;line-height:1.1}
+html.tab #b-pwr{font-size:1rem}
+
+/* --- компактный режим: как в прежнем макете (VFD+EQ слева, источники/громкость/плейлист справа) --- */
+html.vc #unit{grid-template-columns:92px 1fr 1fr repeat(5,76px);grid-template-rows:auto 120px 190px minmax(0,1fr) 74px}
+html.vc #vfd{grid-column:1/4;grid-row:2/4}
+html.vc #srcsec{grid-column:4/9;grid-row:2}
+html.vc #volsec{grid-column:4/9;grid-row:3}
+html.vc #colC{grid-column:1/4;grid-row:4}
+html.vc #plsec{grid-column:4/9;grid-row:4}
+html.vc #b-pwr{grid-column:1;grid-row:5}
+html.vc #trsec{grid-column:2/4;grid-row:5}
+html.vc #b-shuf{grid-column:4;grid-row:5} html.vc #b-rep{grid-column:5;grid-row:5} html.vc #b-open{grid-column:6;grid-row:5}
+html.vc #b-mute{grid-column:7;grid-row:5} html.vc #b-eq{grid-column:8;grid-row:5}
+html.vc #eqbar{display:none}
+html.vc #srcgrp .btn{min-height:0;font-size:1rem}
+html.vc #vfd{padding:.6rem .9rem}
+html.vc #v-src,html.vc #v-time{font-size:2.8rem}
+html.vc #v-title{font-size:1.7rem}
+html.vc .knobwrap{height:140px;width:140px}
+html.vc .volside .btn{min-height:2.4rem}
+html.vc #volnum{font-size:2.4rem;padding:.3rem}
+
+/* --- широкий режим: спектр на всю высоту слева, плейлист справа, источник — выпадающий список --- */
+html.vw #unit{grid-template-columns:76px 330px 62px 1fr repeat(4,57px);grid-template-rows:auto 48px minmax(0,1fr) 66px}
+html.vw #vfd{grid-column:1/5;grid-row:2/4;padding:.5rem .7rem}
+html.vw #vrow1{display:flex}
+html.vw #v-src,html.vw #v-time{font-size:1.7rem}
+html.vw #v-title{font-size:1.3rem;margin-top:-.2rem}
+html.vw #v-sub{display:none}
+html.vw #srcsec{grid-column:5/9;grid-row:2;position:relative;overflow:visible}
+html.vw #srcsec>.cap,html.vw #srcgrp{display:none}
+html.vw #srcdd{display:flex;flex:1;justify-content:space-between;align-items:center;padding:0 14px;font-size:1.1rem}
+html.vw #srcpop{position:absolute;right:0;left:0;top:100%;margin-top:4px;z-index:20;background:#17181a;border:1px solid var(--line);box-shadow:0 12px 40px #000;border-radius:4px;padding:6px}
+html.vw #srcpop.open{display:block}
+#srcpop button{display:block;width:100%;text-align:left;padding:.9rem 1rem;font-size:1.2rem;border-radius:2px}
+#srcpop button.cur{background:#0b3a36;color:var(--vfd)}
+html.vw #plsec{grid-column:5/9;grid-row:3}
+html.vw #volsec{display:none}
+html.vw #b-pwr{grid-column:1;grid-row:4}
+html.vw #trsec{grid-column:2;grid-row:4}
+html.vw #b-mute{grid-column:3;grid-row:4}
+html.vw #vslbar{display:flex;grid-column:4;grid-row:4;align-items:center}
+html.vw #b-shuf{grid-column:5;grid-row:4} html.vw #b-rep{grid-column:6;grid-row:4} html.vw #b-open{grid-column:7;grid-row:4}
+html.vw #b-drEq{display:flex;grid-column:8;grid-row:4;font-size:.9rem}
+html.vw #b-eq{display:none}
+html.vw #colC{display:none;position:absolute;left:8px;right:274px;bottom:82px;height:300px;z-index:5;padding:8px 10px 10px;
+  background:linear-gradient(180deg,#26282b,#17181a);border-top:2px solid var(--vfd);box-shadow:0 -10px 30px rgba(0,0,0,.7)}
+html.vw.dEq #colC{display:flex}
+html.vw #trgrp .btn{font-size:1.3rem}
+#vslbar svg{flex:none;color:var(--print)}
+#vsl{flex:1;height:44px;position:relative;cursor:pointer;outline:none}
+#vsl::before{content:"";position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:var(--slot);box-shadow:inset 0 1px 3px #000,0 0 0 1px #000,0 1px 0 rgba(255,255,255,.12)}
+#vsl .fl{position:absolute;left:0;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:linear-gradient(90deg,#1a8a78,var(--vfd));box-shadow:0 0 8px var(--vfd-glow)}
+#vsl .kn{position:absolute;top:0;width:26px;height:44px;margin-left:-13px;border-radius:3px;background:linear-gradient(90deg,#3b3e42,#7a7e83 45%,#3b3e42);border:1px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.7)}
+#vsl .kn::after{content:"";position:absolute;left:3px;right:3px;top:21px;height:2px;background:#e8e9ea}
+#vslnum{font:bold 1.9rem "Courier New",monospace;color:var(--vfd);text-shadow:0 0 .5rem var(--vfd-glow);min-width:2.4rem;text-align:right}
 </style>
 </head>
 <body>
@@ -193,17 +284,20 @@ input[type=file]{display:none}
       <span class="badge">DIGITAL OPTICAL</span>
       <span class="badge">10-BAND EQ</span>
       <span class="badge">SPECTRUM ANALYZER</span>
+      <button id="b-view" title="Переключить режим: компактный / широкий (для iPad)">РЕЖИМ: КОМПАКТ</button>
       <button id="finish" title="Отделка корпуса">FINISH: BLACK</button>
     </div>
   </header>
 
   <!-- A: питание, выбор источника, транспорт, режимы -->
   <section id="colA">
-    <div class="sec" style="flex:1.25">
+    <div class="sec" id="srcsec" style="flex:1.25">
       <div class="cap">INPUT SELECTOR</div>
       <div class="grp" id="srcgrp"></div>
+      <button class="btn" id="srcdd" aria-haspopup="true"><span id="srcdd-t">CD</span><span>▾</span></button>
+      <div id="srcpop" role="menu"></div>
     </div>
-    <div class="sec tr" style="flex:.8">
+    <div class="sec tr" id="trsec" style="flex:.8">
       <div class="cap">PLAYBACK</div>
       <div class="grp" id="trgrp">
         <button class="btn" data-act="prev" title="Предыдущий">⏮</button>
@@ -214,7 +308,7 @@ input[type=file]{display:none}
         <button class="btn" data-act="next" title="Следующий">⏭</button>
       </div>
     </div>
-    <div class="sec" style="flex:1.1">
+    <div class="sec" id="modsec" style="flex:1.1">
       <div class="cap">MODE</div>
       <div class="grp" id="modgrp">
         <button class="btn sm" id="b-shuf">Shuffle<span class="led"></span></button>
@@ -225,11 +319,13 @@ input[type=file]{display:none}
         <button class="btn sm power" id="b-pwr" style="font-size:1.1rem">Power<span class="led"></span></button>
       </div>
     </div>
+    <button class="btn" id="b-drEq"><span>EQ</span></button>
+    <div id="vslbar"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2"/></svg><div id="vsl" tabindex="0" role="slider" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100"><i class="fl"></i><i class="kn"></i></div><b id="vslnum">30</b></div>
   </section>
 
   <!-- B: VFD -->
   <div id="vfd" role="status" aria-live="off">
-    <div class="vrow"><span id="v-src">FILES</span><span id="v-time">00:00</span></div>
+    <div class="vrow" id="vrow1"><span id="v-src">FILES</span><span id="v-time">00:00</span></div>
     <div id="v-title"><span>NO DISC</span></div>
     <div id="v-sub"><span id="v-info">LOCAL FILE</span><span id="v-dur">--:--</span></div>
     <div id="specbox"><canvas id="spec"></canvas></div>
@@ -271,6 +367,26 @@ input[type=file]{display:none}
 
 <script>
 "use strict";
+/* flex-gap не поддерживается в Safari < 14.1 (iOS 12): ставим html.nfg и компенсируем отступами в CSS */
+(function(){var d=document.createElement("div");d.style.cssText="display:flex;flex-direction:column;gap:1px;position:absolute;visibility:hidden";
+  d.innerHTML='<div style="height:1px"></div><div style="height:1px"></div>';document.body.appendChild(d);
+  if(d.scrollHeight<3) document.documentElement.classList.add("nfg"); document.body.removeChild(d);})();
+/* Pointer Events появились в Safari 13; на iOS 12 используем touch/mouse */
+function drag(el,cb){
+  var on=false;
+  function st(p){on=true;cb.start&&cb.start(p);} function mv(p){if(on&&cb.move)cb.move(p);} function en(){if(on){on=false;cb.end&&cb.end();}}
+  if(window.PointerEvent){
+    el.addEventListener("pointerdown",function(e){try{el.setPointerCapture(e.pointerId);}catch(x){} st(e);});
+    el.addEventListener("pointermove",mv); el.addEventListener("pointerup",en); el.addEventListener("pointercancel",en);
+  }else{
+    el.addEventListener("touchstart",function(e){e.preventDefault();st(e.touches[0]);},{passive:false});
+    el.addEventListener("touchmove",function(e){e.preventDefault();mv(e.touches[0]);},{passive:false});
+    el.addEventListener("touchend",en); el.addEventListener("touchcancel",en);
+    el.addEventListener("mousedown",function(e){st(e);
+      var m=function(ev){mv(ev);}, u=function(){document.removeEventListener("mousemove",m);document.removeEventListener("mouseup",u);en();};
+      document.addEventListener("mousemove",m); document.addEventListener("mouseup",u);});
+  }
+}
 /* =====================================================================
    HI-FI STATION — каркас интерфейса. Тестовые данные + Web Audio.
    Бэкенд (MPD / CamillaDSP / shairport-sync) подключим позже: все
@@ -306,10 +422,10 @@ const PRESETS = {
 };
 const S = {
   src:"file", playing:false, vol:30, mute:false, eqOn:true, gains:Array(10).fill(0),
-  shuffle:false, repeat:false, list:[], idx:-1, demoIdx:0, power:true, finish:"black",
+  shuffle:false, repeat:false, list:[], idx:-1, demoIdx:0, power:true, finish:"black", view:"compact", draw:false,
 };
-try{ Object.assign(S, JSON.parse(localStorage.getItem("hifi")||"{}"), {playing:false,list:[],idx:-1,power:true}); }catch(e){}
-const save = () => localStorage.setItem("hifi", JSON.stringify({src:S.src,vol:S.vol,eqOn:S.eqOn,gains:S.gains,shuffle:S.shuffle,repeat:S.repeat,finish:S.finish}));
+try{ Object.assign(S, JSON.parse(localStorage.getItem("hifi")||"{}"), {playing:false,list:[],idx:-1,power:true,draw:false}); }catch(e){}
+const save = () => localStorage.setItem("hifi", JSON.stringify({src:S.src,vol:S.vol,eqOn:S.eqOn,gains:S.gains,shuffle:S.shuffle,repeat:S.repeat,finish:S.finish,view:S.view}));
 
 /* ---------- Backend: заглушка под MPD/CamillaDSP/eISCP ---------- */
 const Backend = {
@@ -426,7 +542,7 @@ function setSource(id){
   if(isDemo() && was) play();
 }
 function addFiles(files){
-  const a=[...files].filter(f=>f.type.startsWith("audio/")||/\.(mp3|flac|wav|ogg|m4a|aac|opus)$/i.test(f.name));
+  const a=Array.prototype.slice.call(files).filter(f=>f.type.startsWith("audio/")||/\.(mp3|flac|wav|ogg|m4a|aac|opus)$/i.test(f.name));
   if(!a.length){ toast("Нет аудиофайлов"); return; }
   a.forEach(f=>S.list.push({name:f.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(f)}));
   if(S.src!=="file") setSource("file");
@@ -440,9 +556,19 @@ function renderSources(){
   const box=$("#srcgrp"); box.innerHTML="";
   SOURCES.forEach(s=>{ const b=document.createElement("button"); b.className="btn"+(s.id===S.src?" active":""); b.innerHTML=s.name+'<span class="led"></span>';
     b.onclick=()=>setSource(s.id); box.appendChild(b); });
+  const pop=$("#srcpop"); pop.innerHTML="";
+  SOURCES.forEach(s=>{ const b=document.createElement("button"); b.className=s.id===S.src?"cur":""; b.textContent=s.name;
+    b.onclick=()=>{ pop.classList.remove("open"); setSource(s.id); }; pop.appendChild(b); });
+  $("#srcdd-t").textContent=SOURCES.find(s=>s.id===S.src).name.toUpperCase();
 }
 function renderPl(){
   const ul=$("#pl"); ul.innerHTML="";
+  if(isDemo()){
+    const dl=DEMO_TRACKS[S.src];
+    dl.forEach((n,i)=>{ const li=document.createElement("li"); li.textContent=/^\d\d /.test(n)?n:String(i+1).padStart(2,"0")+"  "+n; if(i===S.demoIdx%dl.length) li.className="cur";
+      li.onclick=()=>{ S.demoIdx=i; demoStep=0; demoOffset=0; if(ctx) demoStart=ctx.currentTime; setTitle(); }; ul.appendChild(li); });
+    $("#pl-count").textContent=dl.length; return;
+  }
   if(!S.list.length){ ul.innerHTML='<li class="empty">Нет файлов — нажмите Open files или перетащите сюда</li>'; }
   S.list.forEach((t,i)=>{ const li=document.createElement("li"); li.textContent=String(i+1).padStart(2,"0")+"  "+t.name; if(i===S.idx) li.className="cur";
     li.onclick=()=>{ initAudio(); if(S.src!=="file") setSource("file"); loadTrack(i); play(); }; ul.appendChild(li); });
@@ -455,6 +581,7 @@ function setTitle(){
   $("#mode-tag").textContent=isDemo()?"DEMO":"FILE";
   $("#f-demo").classList.toggle("on",isDemo());
   $("#v-info").textContent=isDemo()?"TEST SIGNAL":"LOCAL FILE";
+  renderPl();
 }
 function ui(){
   $("#b-play").classList.toggle("active",S.playing);
@@ -485,8 +612,7 @@ function buildEq(){
     const draw=()=>{ const g=S.gains[i]; cap.style.top=((12-g)/24*92+4)+"%"; db.textContent=(g>0?"+":"")+g; fd.setAttribute("aria-valuenow",g); };
     const set=g=>{ S.gains[i]=clamp(Math.round(g),-12,12); draw(); applyEq(); Backend.setEq(S.gains); save(); };
     const fromY=y=>{ const r=fd.getBoundingClientRect(); const p=clamp((y-r.top-r.height*.04)/(r.height*.92),0,1); set(12-p*24); };
-    fd.addEventListener("pointerdown",e=>{ fd.setPointerCapture(e.pointerId); fromY(e.clientY); });
-    fd.addEventListener("pointermove",e=>{ if(fd.hasPointerCapture(e.pointerId)) fromY(e.clientY); });
+    drag(fd,{start:p=>fromY(p.clientY),move:p=>fromY(p.clientY)});
     fd.addEventListener("dblclick",()=>set(0));
     fd.addEventListener("keydown",e=>{ if(e.key==="ArrowUp"){set(S.gains[i]+1);e.preventDefault();} if(e.key==="ArrowDown"){set(S.gains[i]-1);e.preventDefault();} if(e.key==="0"){set(0);} });
     box.appendChild(w); faders.push(draw); draw();
@@ -513,15 +639,21 @@ function drawRing(){
   $("#volnum").textContent=S.mute?"MUTE":String(Math.round(S.vol)).padStart(2,"0");
   $("#vol-db").textContent=S.mute?"MUTE":volDb(S.vol)+" dB";
   $("#knob").setAttribute("aria-valuenow",Math.round(S.vol));
+  const vs=$("#vsl"); vs.querySelector(".fl").style.width=S.vol+"%"; vs.querySelector(".kn").style.left=S.vol+"%";
+  $("#vslnum").textContent=S.mute?"MUT":String(Math.round(S.vol)); vs.setAttribute("aria-valuenow",Math.round(S.vol));
 }
 function setVol(v){ S.vol=clamp(Math.round(v),0,100); if(S.mute&&v>0) S.mute=false; applyVol(); Backend.setVolume(S.vol); drawRing(); ui(); save(); }
 (function(){
-  const k=$("#knob"); let drag=null;
-  k.addEventListener("pointerdown",e=>{ k.setPointerCapture(e.pointerId); drag={y:e.clientY,x:e.clientX,v:S.vol}; });
-  k.addEventListener("pointermove",e=>{ if(!drag) return; setVol(drag.v+((drag.y-e.clientY)+(e.clientX-drag.x))*0.5); });
-  k.addEventListener("pointerup",()=>drag=null); k.addEventListener("pointercancel",()=>drag=null);
+  const k=$("#knob"); let d0=null;
+  drag(k,{start:p=>{d0={y:p.clientY,x:p.clientX,v:S.vol};}, move:p=>{ if(d0) setVol(d0.v+((d0.y-p.clientY)+(p.clientX-d0.x))*0.5); }, end:()=>{d0=null;}});
   k.addEventListener("wheel",e=>{ e.preventDefault(); setVol(S.vol+(e.deltaY<0?2:-2)); },{passive:false});
   k.addEventListener("keydown",e=>{ if(e.key==="ArrowUp"||e.key==="ArrowRight"){setVol(S.vol+2);e.preventDefault();} if(e.key==="ArrowDown"||e.key==="ArrowLeft"){setVol(S.vol-2);e.preventDefault();} });
+})();
+
+(function(){
+  const vs=$("#vsl"); const f=p=>{ const r=vs.getBoundingClientRect(); setVol((p.clientX-r.left)/r.width*100); };
+  drag(vs,{start:f,move:f});
+  vs.addEventListener("keydown",e=>{ if(e.key==="ArrowRight"||e.key==="ArrowUp"){setVol(S.vol+2);e.preventDefault();} if(e.key==="ArrowLeft"||e.key==="ArrowDown"){setVol(S.vol-2);e.preventDefault();} });
 })();
 
 /* ---------- анализатор спектра на VFD ---------- */
@@ -532,10 +664,10 @@ function drawSpec(){
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
   c2.setTransform(dpr,0,0,dpr,0,0); c2.clearRect(0,0,W,H);
   const fs=Math.max(9,Math.min(14,H/12)), padL=fs*2.8, padB=fs*1.6, aw=W-padL, ah=H-padB;
-  const NB=Math.max(16,Math.min(96,Math.floor(aw/(Math.max(6,ah/9)))));
+  const NB=H>300?32:Math.max(16,Math.min(96,Math.floor(aw/(Math.max(6,ah/9)))));
   let data=null;
   if(analyser&&S.power){ bins=bins||new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(bins); data=bins; }
-  const gap=Math.max(1.5,aw/NB*.16), bw=(aw-gap*(NB-1))/NB, segH=Math.max(2.5,ah/26-1.5), segGap=Math.max(1,segH*.4), segs=Math.floor(ah/(segH+segGap));
+  const gap=Math.max(1.5,aw/NB*.16), bw=(aw-gap*(NB-1))/NB, segH=Math.max(2.5,ah/(H>300?46:26)-1.5), segGap=Math.max(1,segH*.4), segs=Math.floor(ah/(segH+segGap));
   // шкала dB и Hz
   c2.font=fs+"px 'Courier New',monospace"; c2.fillStyle="#2fa595"; c2.textBaseline="middle"; c2.textAlign="right";
   [0,-10,-20,-30,-40].forEach((db,i)=>{ const y=ah*(i/5)+segH; c2.fillText(db,padL-fs*.6,y); c2.fillRect(padL-fs*.35,y-.5,fs*.3,1); });
@@ -575,7 +707,8 @@ document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
   else if(a==="stop") stop(); else if(a==="next") next(false); else if(a==="prev") prev();
   else if(a==="ff") seekBy(10); else if(a==="rew") seekBy(-10);
 });
-$("#prog").addEventListener("pointerdown",e=>{ const d=curDur(); if(!isFinite(d)) return; const r=e.currentTarget.getBoundingClientRect(); mediaEl.currentTime=clamp((e.clientX-r.left)/r.width,0,1)*d; });
+(function(){ const pr=$("#prog"); const f=p=>{ const d=curDur(); if(!isFinite(d)) return; const r=pr.getBoundingClientRect(); mediaEl.currentTime=clamp((p.clientX-r.left)/r.width,0,1)*d; };
+  drag(pr,{start:f,move:f}); })();
 $("#b-eq2").onclick=()=>$("#b-eq").click();
 $("#b-pwr").onclick=()=>{ S.power=!S.power; if(!S.power) stop(); ui(); toast(S.power?"POWER ON":"STANDBY"); };
 function applyFinish(){ document.documentElement.dataset.finish=S.finish; $("#finish").textContent="FINISH: "+S.finish.toUpperCase(); document.querySelector('meta[name=theme-color]').content=S.finish==="silver"?"#b3ad9d":"#0c0d0e"; }
@@ -598,10 +731,24 @@ addEventListener("dragenter",e=>{e.preventDefault();dc++;$("#drop").classList.ad
 addEventListener("dragleave",()=>{if(--dc<=0){dc=0;$("#drop").classList.remove("show");}});
 addEventListener("dragover",e=>e.preventDefault());
 addEventListener("drop",e=>{e.preventDefault();dc=0;$("#drop").classList.remove("show");addFiles(e.dataTransfer.files);});
-addEventListener("resize",()=>{drawRing();setTitle();});
+function applyView(){
+  const h=document.documentElement, tab=innerWidth>=900&&innerWidth/innerHeight<2, wide=tab&&S.view==="wide";
+  h.classList.toggle("tab",tab); h.classList.toggle("vc",tab&&!wide); h.classList.toggle("vw",wide);
+  if(!wide) S.draw=false;
+  h.classList.toggle("dEq",!!S.draw); $("#b-drEq").classList.toggle("active",!!S.draw);
+  $("#b-view").textContent="РЕЖИМ: "+(S.view==="wide"?"ШИРОКИЙ":"КОМПАКТ");
+  $("#srcpop").classList.remove("open");
+  requestAnimationFrame(()=>{drawRing();setTitle();});
+}
+$("#b-view").onclick=()=>{ S.view=S.view==="wide"?"compact":"wide"; save(); applyView(); };
+$("#b-drEq").onclick=()=>{ S.draw=!S.draw; applyView(); };
+$("#srcdd").onclick=e=>{ e.stopPropagation(); $("#srcpop").classList.toggle("open"); };
+function closePop(e){ if(!e.target.closest||!e.target.closest("#srcsec")) $("#srcpop").classList.remove("open"); }
+document.addEventListener("click",closePop); document.addEventListener("touchstart",closePop);
+addEventListener("resize",()=>{applyView();});
 
 /* ---------- старт ---------- */
-applyFinish(); buildEq(); renderSources(); renderPl(); setTitle(); ui(); drawRing(); loop();
+applyFinish(); buildEq(); renderSources(); renderPl(); setTitle(); ui(); applyView(); drawRing(); loop();
 </script>
 </body>
 </html>
