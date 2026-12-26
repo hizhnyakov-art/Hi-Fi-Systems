@@ -139,6 +139,8 @@ html{font-size:13px}
 #pl li.empty{cursor:default;text-transform:uppercase;letter-spacing:.08em;white-space:normal}
 #plsec{flex:1}
 input[type=file]{display:none}
+#net{position:fixed;left:0;right:0;top:0;z-index:50;padding:10px;text-align:center;background:#7a1d12;color:#fff;font:600 15px/1.2 'Courier New',monospace;display:none}
+#unlock{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:rgba(0,0,0,.85);color:#58f5dc;font:600 22px/1.4 'Courier New',monospace;display:none;align-items:center;justify-content:center;text-align:center;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;color:var(--vfd);border:1px solid #0f3b38;padding:.6rem 1.2rem;border-radius:3px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;text-transform:none;letter-spacing:0;font-size:1.2rem}
 #toast.show{opacity:1}
 #drop{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;font-size:3rem;color:var(--vfd);z-index:8;border:.3rem dashed var(--vfd)}
@@ -381,6 +383,8 @@ html.vw #trgrp .btn{font-size:1.3rem}
 
 <input type="file" id="file" accept="audio/*" multiple>
 <div id="toast"></div>
+<div id="net"></div>
+<div id="unlock">НАЖМИТЕ В ЛЮБОМ МЕСТЕ,<br>ЧТОБЫ ВКЛЮЧИТЬ ЗВУК</div>
 <div id="drop">DROP AUDIO FILES</div>
 
 <script>
@@ -410,6 +414,11 @@ function drag(el,cb){
    Бэкенд (MPD / CamillaDSP / shairport-sync) подключим позже: все
    обращения к «железу» собраны в объекте Backend ниже.
    ===================================================================== */
+/* Режимы: страница с сервера на ПК (localhost) — ПЛЕЕР (играет и считает спектр);
+   та же страница с iPad по адресу ПК — ПУЛЬТ (показывает спектр, управляет). Открытый как файл — автономный режим. */
+const NET = /^https?:$/.test(location.protocol);
+const MODE = (/[?&]mode=(player|remote)/.exec(location.search)||[])[1] || (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)?"player":"remote");
+const REMOTE = NET && MODE==="remote", PLAYER = NET && MODE==="player";
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
 const fmt = s => { if(!isFinite(s)) return "--:--"; s=Math.floor(s); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
@@ -447,10 +456,95 @@ const save = () => localStorage.setItem("hifi", JSON.stringify({src:S.src,vol:S.
 
 /* ---------- Backend: заглушка под MPD/CamillaDSP/eISCP ---------- */
 const Backend = {
-  setVolume(v){ /* позже: WebSocket → CamillaDSP / eISCP MVLUP */ },
+  setVolume(v){ push({vol:v,mute:S.mute}); },   // пульт → плеер на ПК (позже здесь же: eISCP MVLUP)
   setSource(id){ /* позже: переключение MPD / shairport-sync / bluetooth */ },
-  setEq(g){ /* позже: CamillaDSP set_config */ },
+  setEq(g){ push({gains:g}); },                 // позже: CamillaDSP set_config
 };
+
+/* ---------- Сеть: пульт (iPad) ⇄ сервер ⇄ плеер (ПК) ---------- */
+let ws=null, netInfo={player:false,remotes:0}, RSR=48000, RS={time:0,dur:NaN,at:0}, RB=null;
+const HOLD={};                                    // пульт: ключи, которые пользователь только что менял (не затирать их ответом плеера)
+const wsSend = o => { if(ws&&ws.readyState===1) ws.send(typeof o==="string"?o:JSON.stringify(o)); };
+const netCmd = (c,a) => wsSend({t:"cmd",c:c,a:a});
+function push(p){ if(!REMOTE) return; const t=Date.now()+1200; for(const k in p) HOLD[k]=t; wsSend({t:"set",p:p}); }
+function setNetBanner(){
+  const b=$("#net"); let m="";
+  if(!ws||ws.readyState!==1) m="НЕТ СВЯЗИ С ПК — проверьте, что сервер запущен";
+  else if(REMOTE&&!netInfo.player) m="НА ПК НЕ ОТКРЫТО ОКНО ПЛЕЕРА";
+  b.textContent=m; b.style.display=m?"block":"none";
+}
+function netConnect(){
+  let w; try{ w=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws"); }catch(e){ setTimeout(netConnect,2000); return; }
+  ws=w; w.binaryType="arraybuffer";
+  w.onopen=()=>{ wsSend({t:"hello",role:REMOTE?"remote":"player"}); setNetBanner(); if(PLAYER){ sendList(); sendState(); } };
+  w.onmessage=onNetMsg;
+  w.onclose=()=>{ if(ws===w) ws=null; setNetBanner(); setTimeout(netConnect,1500); };
+}
+function onNetMsg(e){
+  if(typeof e.data!=="string"){                   // кадр спектра: [1] + 2048 FFT + 2048 L + 2048 R
+    if(!REMOTE) return; const a=new Uint8Array(e.data); if(a[0]!==1||a.length!==1+2048*3) return;
+    RB.bins.set(a.subarray(1,2049)); RB.tL.set(a.subarray(2049,4097)); RB.tR.set(a.subarray(4097,6145)); RB.at=Date.now(); return;
+  }
+  let m; try{ m=JSON.parse(e.data); }catch(x){ return; }
+  if(m.t==="status"){ netInfo=m; setNetBanner(); }
+  else if(REMOTE&&m.t==="list"){ S.list=m.names.map(n=>({name:n})); renderPl(); }
+  else if(REMOTE&&m.t==="state") applyState(m);
+  else if(PLAYER&&m.t==="cmd") onCmd(m.c,m.a);
+  else if(PLAYER&&m.t==="set") applySet(m.p||{});
+}
+const SKEYS=["src","playing","vol","mute","eqOn","gains","shuffle","repeat","idx","demoIdx","power"];
+function applyState(m){
+  const before=JSON.stringify(SKEYS.map(k=>S[k])), pSrc=S.src, pIdx=S.idx, pDemo=S.demoIdx, pGains=JSON.stringify(S.gains), now=Date.now();
+  SKEYS.forEach(k=>{ if(m.s[k]!==undefined && !(HOLD[k]>now)) S[k]=m.s[k]; });
+  RS.time=m.time||0; RS.dur=m.dur==null?NaN:m.dur; RS.at=now; if(m.sr) RSR=m.sr;
+  if(JSON.stringify(SKEYS.map(k=>S[k]))===before) return;
+  if(S.src!==pSrc) renderSources();
+  if(JSON.stringify(S.gains)!==pGains) faders.forEach(d=>d());
+  if(S.src!==pSrc||S.idx!==pIdx||S.demoIdx!==pDemo) setTitle();
+  ui(); drawRing();
+}
+function sendState(){
+  if(!PLAYER||!ws||ws.readyState!==1) return;
+  const d=curDur(), s={}; SKEYS.forEach(k=>{ s[k]=S[k]; });
+  wsSend({t:"state",s:s,time:curTime(),dur:isFinite(d)?d:null,sr:ctx?ctx.sampleRate:48000});
+}
+function sendList(){ if(PLAYER) wsSend({t:"list",names:S.list.map(t=>t.name)}); }
+let _fb=null, _fL=new Uint8Array(2048), _fR=new Uint8Array(2048);
+function sendFrame(){
+  if(!PLAYER||!ws||ws.readyState!==1||!netInfo.remotes||!analyser||!S.power||!aL) return;
+  _fb=_fb||new Uint8Array(1+2048*3); _fb[0]=1;
+  analyser.getByteFrequencyData(_fb.subarray(1,2049)); aL.getByteTimeDomainData(_fL); aR.getByteTimeDomainData(_fR);
+  _fb.set(_fL,2049); _fb.set(_fR,4097); ws.send(_fb);
+}
+/* плеер: команды с пульта */
+function onCmd(c,a){
+  if(c==="play") play(); else if(c==="pause") pause(); else if(c==="stop") stop();
+  else if(c==="next") next(false); else if(c==="prev") prev();
+  else if(c==="rel"&&typeof a==="number") seekBy(clamp(a,-60,60));
+  else if(c==="seek"&&typeof a==="number"){ const d=curDur(); if(isFinite(d)&&mediaEl) mediaEl.currentTime=clamp(a,0,1)*d; }
+  else if(c==="source"&&SOURCES.some(s=>s.id===a)) setSource(a);
+  else if(c==="demo"&&isDemo()&&(a|0)>=0&&(a|0)<DEMO_TRACKS[S.src].length){ S.demoIdx=a|0; demoStep=0; demoOffset=0; if(ctx) demoStart=ctx.currentTime; setTitle(); }
+  else if(c==="track"&&(a|0)>=0&&(a|0)<S.list.length){ initAudio(); if(S.src!=="file") setSource("file"); loadTrack(a|0); play(); }
+  else if(c==="rescan") loadLibrary();
+  setTimeout(sendState,30);
+}
+function applySet(p){
+  if(typeof p.vol==="number") S.vol=clamp(Math.round(p.vol),0,100);
+  ["mute","eqOn","shuffle","repeat","power"].forEach(k=>{ if(typeof p[k]==="boolean") S[k]=p[k]; });
+  if(Array.isArray(p.gains)&&p.gains.length===10) S.gains=p.gains.map(g=>clamp(Math.round(+g)||0,-12,12));
+  if(!S.power) stop();
+  applyVol(); applyEq(); faders.forEach(d=>d()); drawRing(); ui(); save(); sendState();
+}
+/* плеер: музыка из папки на ПК */
+async function loadLibrary(){
+  try{
+    const r=await fetch("/api/library"), rels=await r.json();
+    const cur=S.idx>=0&&S.list[S.idx]?S.list[S.idx].url:null;
+    S.list=rels.map(rel=>({name:rel.replace(/\.[^.\/]+$/,"").replace(/\//g," / "), url:"/music/"+rel.split("/").map(encodeURIComponent).join("/")}));
+    S.idx=cur?S.list.findIndex(t=>t.url===cur):-1;
+    renderPl(); sendList(); toast("Музыка: "+S.list.length+" файлов");
+  }catch(e){ toast("Не удалось прочитать папку с музыкой"); }
+}
 
 /* ---------- Web Audio ---------- */
 let ctx, eqNodes=[], preamp, master, analyser, mediaEl, mediaSrc, demoBus;
@@ -525,10 +619,11 @@ function curTitle(){
   if(isDemo()){ const l=DEMO_TRACKS[S.src]; return l[S.demoIdx%l.length]; }
   return S.idx>=0 ? S.list[S.idx].name : SOURCES.find(s=>s.id===S.src).idle;
 }
-function curTime(){ return isDemo() ? (S.playing ? ctx.currentTime-demoStart : demoOffset) : (mediaEl?mediaEl.currentTime:0); }
-function curDur(){ return isDemo()?NaN:(mediaEl&&isFinite(mediaEl.duration)?mediaEl.duration:NaN); }
+function curTime(){ if(REMOTE) return RS.time+(S.playing?(Date.now()-RS.at)/1000:0); return isDemo() ? (S.playing ? ctx.currentTime-demoStart : demoOffset) : (mediaEl?mediaEl.currentTime:0); }
+function curDur(){ if(REMOTE) return RS.dur; return isDemo()?NaN:(mediaEl&&isFinite(mediaEl.duration)?mediaEl.duration:NaN); }
 
 async function play(){
+  if(REMOTE){ netCmd("play"); return; }
   if(!S.power){ toast("STANDBY — нажмите POWER"); return; }
   initAudio(); await ctx.resume();
   if(isDemo()){ demoPlay(); S.playing=true; }
@@ -538,12 +633,13 @@ async function play(){
   }
   ui();
 }
-function pause(){ if(!ctx) return; if(isDemo()) demoPause(); else mediaEl.pause(); S.playing=false; ui(); }
-function stop(){ if(!ctx){return;} demoStop(); if(mediaEl){ mediaEl.pause(); try{mediaEl.currentTime=0;}catch(e){} } S.playing=false; ui(); }
+function pause(){ if(REMOTE){ netCmd("pause"); return; } if(!ctx) return; if(isDemo()) demoPause(); else mediaEl.pause(); S.playing=false; ui(); }
+function stop(){ if(REMOTE){ netCmd("stop"); return; } if(!ctx){return;} demoStop(); if(mediaEl){ mediaEl.pause(); try{mediaEl.currentTime=0;}catch(e){} } S.playing=false; ui(); }
 function loadTrack(i){
   S.idx=i; mediaEl.src=S.list[i].url; renderPl(); setTitle();
 }
 function next(auto){
+  if(REMOTE){ netCmd("next"); return; }
   if(isDemo()){ S.demoIdx=(S.demoIdx+1)%DEMO_TRACKS[S.src].length; demoStep=0; demoOffset=0; demoStart=ctx?ctx.currentTime:0; setTitle(); ui(); return; }
   if(!S.list.length) return;
   let n;
@@ -552,25 +648,28 @@ function next(auto){
   loadTrack(n); if(S.playing||auto) play();
 }
 function prev(){
+  if(REMOTE){ netCmd("prev"); return; }
   if(isDemo()){ const l=DEMO_TRACKS[S.src]; S.demoIdx=(S.demoIdx+l.length-1)%l.length; demoStep=0; demoOffset=0; setTitle(); return; }
   if(!S.list.length) return;
   if(mediaEl.currentTime>3){ mediaEl.currentTime=0; return; }
   loadTrack((S.idx+S.list.length-1)%S.list.length); if(S.playing) play();
 }
-function seekBy(d){ if(isDemo()||!mediaEl) return; mediaEl.currentTime=clamp(mediaEl.currentTime+d,0,mediaEl.duration||0); }
+function seekBy(d){ if(REMOTE){ netCmd("rel",d); return; } if(isDemo()||!mediaEl) return; mediaEl.currentTime=clamp(mediaEl.currentTime+d,0,mediaEl.duration||0); }
 function setSource(id){
   if(id===S.src) return;
+  if(REMOTE){ netCmd("source",id); return; }
   const was=S.playing; stop(); S.src=id; Backend.setSource(id); S.demoIdx=0;
   renderSources(); setTitle(); renderPl(); save(); ui();
   if(isDemo() && was) play();
 }
 function addFiles(files){
+  if(REMOTE) return;
   const a=Array.prototype.slice.call(files).filter(f=>f.type.startsWith("audio/")||/\.(mp3|flac|wav|ogg|m4a|aac|opus)$/i.test(f.name));
   if(!a.length){ toast("Нет аудиофайлов"); return; }
   a.forEach(f=>S.list.push({name:f.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(f)}));
   if(S.src!=="file") setSource("file");
   initAudio(); if(S.idx<0) loadTrack(0);
-  renderPl(); toast("Добавлено: "+a.length);
+  renderPl(); sendList(); toast("Добавлено: "+a.length);
   if(!S.playing) play();
 }
 
@@ -589,12 +688,12 @@ function renderPl(){
   if(isDemo()){
     const dl=DEMO_TRACKS[S.src];
     dl.forEach((n,i)=>{ const li=document.createElement("li"); li.textContent=/^\d\d /.test(n)?n:String(i+1).padStart(2,"0")+"  "+n; if(i===S.demoIdx%dl.length) li.className="cur";
-      li.onclick=()=>{ S.demoIdx=i; demoStep=0; demoOffset=0; if(ctx) demoStart=ctx.currentTime; setTitle(); }; ul.appendChild(li); });
+      li.onclick=()=>{ if(REMOTE){ netCmd("demo",i); return; } S.demoIdx=i; demoStep=0; demoOffset=0; if(ctx) demoStart=ctx.currentTime; setTitle(); }; ul.appendChild(li); });
     $("#pl-count").textContent=dl.length; return;
   }
   if(!S.list.length){ ul.innerHTML='<li class="empty">Нет файлов — нажмите Open files или перетащите сюда</li>'; }
   S.list.forEach((t,i)=>{ const li=document.createElement("li"); li.textContent=String(i+1).padStart(2,"0")+"  "+t.name; if(i===S.idx) li.className="cur";
-    li.onclick=()=>{ initAudio(); if(S.src!=="file") setSource("file"); loadTrack(i); play(); }; ul.appendChild(li); });
+    li.onclick=()=>{ if(REMOTE){ netCmd("track",i); return; } initAudio(); if(S.src!=="file") setSource("file"); loadTrack(i); play(); }; ul.appendChild(li); });
   $("#pl-count").textContent=S.list.length;
 }
 function setTitle(){
@@ -683,13 +782,14 @@ function setVol(v){ S.vol=clamp(Math.round(v),0,100); if(S.mute&&v>0) S.mute=fal
 const VIZ=[["led","LED"],["rta","RTA 1/3"],["curve","КРИВАЯ"],["scope","ОСЦИЛЛ."],["sgram","СПЕКТРОГР."],["vu","VU"]];
 const cv=$("#spec"), c2=cv.getContext("2d"), peaks=new Float32Array(160), lvl=new Float32Array(160);
 let bins=null, aL=null, aR=null, tL=null, tR=null, sg=null, sgx=null, vuL=-20, vuR=-20, LUT=null;
+const SR=()=>ctx?ctx.sampleRate:RSR;
 function getBins(){ if(!(analyser&&S.power)) return null; bins=bins||new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(bins); return bins; }
 function fillBands(NB,F0,F1){
   const data=getBins();
   for(let b=0;b<NB;b++){
     let v=0;
     if(data){
-      const f0=F0*Math.pow(F1/F0,b/NB), f1=F0*Math.pow(F1/F0,(b+1)/NB), hz=ctx.sampleRate/2/data.length;
+      const f0=F0*Math.pow(F1/F0,b/NB), f1=F0*Math.pow(F1/F0,(b+1)/NB), hz=SR()/2/data.length;
       const i0=Math.floor(f0/hz), i1=Math.max(i0+1,Math.ceil(f1/hz)); let m=0; for(let i=i0;i<i1&&i<data.length;i++) m=Math.max(m,data[i]);
       v=Math.pow(m/255,1.6);
     }
@@ -766,7 +866,7 @@ function vSgram(W,H,fs,padL,padB,aw,ah){
       LUT.push("rgb("+[0,1,2].map(c=>Math.round(a[1][c]+(b[1][c]-a[1][c])*u)).join(",")+")"); } }
   if(!sg||sg.width!==w||sg.height!==h){ sg=document.createElement("canvas"); sg.width=w; sg.height=h; sgx=sg.getContext("2d"); sgx.fillStyle="#010605"; sgx.fillRect(0,0,w,h); }
   const data=getBins(); sgx.drawImage(sg,-2,0);
-  const hz=data?ctx.sampleRate/2/data.length:1;
+  const hz=data?SR()/2/data.length:1;
   for(let y=0;y<h;y++){ const f=20*Math.pow(1000,1-y/h), v=data?data[Math.min(data.length-1,Math.round(f/hz))]:0; sgx.fillStyle=LUT[v]; sgx.fillRect(w-2,y,2,1); }
   c2.drawImage(sg,padL,0,aw,ah);
   c2.font=fs+"px 'Courier New',monospace"; c2.fillStyle="#2fa595"; c2.textAlign="right"; c2.textBaseline="middle";
@@ -822,24 +922,26 @@ document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
   else if(a==="stop") stop(); else if(a==="next") next(false); else if(a==="prev") prev();
   else if(a==="ff") seekBy(10); else if(a==="rew") seekBy(-10);
 });
-(function(){ const pr=$("#prog"); const f=p=>{ const d=curDur(); if(!isFinite(d)) return; const r=pr.getBoundingClientRect(); mediaEl.currentTime=clamp((p.clientX-r.left)/r.width,0,1)*d; };
-  drag(pr,{start:f,move:f}); })();
+(function(){ const pr=$("#prog"); const f=p=>{ const d=curDur(); if(!isFinite(d)) return; const r=pr.getBoundingClientRect(), fr=clamp((p.clientX-r.left)/r.width,0,1);
+    if(REMOTE){ RS.time=fr*d; RS.at=Date.now(); if(Date.now()-seekT>120){ seekT=Date.now(); netCmd("seek",fr); } else seekQ=fr; return; } mediaEl.currentTime=fr*d; };
+  let seekT=0, seekQ=null;
+  drag(pr,{start:f,move:f,end:()=>{ if(seekQ!==null){ netCmd("seek",seekQ); seekQ=null; } }}); })();
 $("#b-eq2").onclick=()=>$("#b-eq").click();
-$("#b-pwr").onclick=()=>{ S.power=!S.power; if(!S.power) stop(); ui(); toast(S.power?"POWER ON":"STANDBY"); };
+$("#b-pwr").onclick=()=>{ S.power=!S.power; push({power:S.power}); if(!S.power&&!REMOTE) stop(); ui(); toast(S.power?"POWER ON":"STANDBY"); };
 function applyFinish(){ document.documentElement.dataset.finish=S.finish; $("#finish").textContent="FINISH: "+S.finish.toUpperCase(); document.querySelector('meta[name=theme-color]').content=S.finish==="silver"?"#b3ad9d":"#0c0d0e"; }
 $("#finish").onclick=()=>{ S.finish=S.finish==="black"?"silver":"black"; applyFinish(); save(); };
-$("#b-shuf").onclick=()=>{S.shuffle=!S.shuffle;ui();save();};
-$("#b-rep").onclick=()=>{S.repeat=!S.repeat;ui();save();};
+$("#b-shuf").onclick=()=>{S.shuffle=!S.shuffle;push({shuffle:S.shuffle});ui();save();};
+$("#b-rep").onclick=()=>{S.repeat=!S.repeat;push({repeat:S.repeat});ui();save();};
 $("#b-open").onclick=()=>$("#file").click();
 $("#file").onchange=e=>{ addFiles(e.target.files); e.target.value=""; };
-$("#b-mute").onclick=()=>{S.mute=!S.mute;applyVol();drawRing();ui();};
+$("#b-mute").onclick=()=>{S.mute=!S.mute;push({mute:S.mute});applyVol();drawRing();ui();};
 $("#b-vup").onclick=()=>setVol(S.vol+2); $("#b-vdn").onclick=()=>setVol(S.vol-2);
-$("#b-eq").onclick=()=>{S.eqOn=!S.eqOn;applyEq();ui();save();};
+$("#b-eq").onclick=()=>{S.eqOn=!S.eqOn;push({eqOn:S.eqOn});applyEq();ui();save();};
 addEventListener("keydown",e=>{
   if(e.target.matches("[role=slider]")||e.target.tagName==="INPUT") return;
   if(e.code==="Space"){ e.preventDefault(); S.playing?pause():play(); }
   else if(e.key==="ArrowRight") next(false); else if(e.key==="ArrowLeft") prev();
-  else if(e.key==="m"||e.key==="M"){ S.mute=!S.mute; applyVol(); drawRing(); ui(); }
+  else if(e.key==="m"||e.key==="M"){ S.mute=!S.mute; push({mute:S.mute}); applyVol(); drawRing(); ui(); }
 });
 let dc=0;
 addEventListener("dragenter",e=>{e.preventDefault();dc++;$("#drop").classList.add("show");});
@@ -864,7 +966,24 @@ document.addEventListener("click",closePop); document.addEventListener("touchsta
 addEventListener("resize",()=>{applyView();});
 
 /* ---------- старт ---------- */
+if(REMOTE){                                       // пульт: спектр приходит по сети, звука нет
+  RB={bins:new Uint8Array(2048),tL:new Uint8Array(2048).fill(128),tR:new Uint8Array(2048).fill(128),at:0};
+  const live=()=>Date.now()-RB.at<600;
+  analyser={frequencyBinCount:2048,getByteFrequencyData:b=>{ if(live()) b.set(RB.bins); else b.fill(0); }};
+  aL={getByteTimeDomainData:b=>{ if(live()) b.set(RB.tL); else b.fill(128); }};
+  aR={getByteTimeDomainData:b=>{ if(live()) b.set(RB.tR); else b.fill(128); }};
+  tL=new Uint8Array(2048); tR=new Uint8Array(2048);
+  $("#b-open").style.display="none";
+}
 applyFinish(); buildEq(); renderSources(); renderPl(); setTitle(); ui(); applyViz(); applyView(); drawRing(); loop();
+if(NET){
+  netConnect(); setNetBanner();
+  if(PLAYER){
+    loadLibrary(); initAudio(); setInterval(sendState,250); setInterval(sendFrame,40);
+    const un=$("#unlock"); un.onclick=()=>{ ctx.resume(); };
+    setInterval(()=>{ un.style.display=(ctx&&ctx.state!=="running")?"flex":"none"; },400);
+  }
+}
 </script>
 </body>
 </html>
