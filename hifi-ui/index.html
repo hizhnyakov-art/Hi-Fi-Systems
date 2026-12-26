@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0c0d0e">
+<title>HI-FI STATION — TX-8270</title>
+<style>
+/* Фирменный вид передней панели Onkyo 90-х: матовая «щётка», тонкие гравированные разделители,
+   зелёно-голубой VFD, тёмные прямоугольные кнопки с белой печатью. Две отделки: BLACK / SILVER. */
+:root{
+  --face1:#1d1e20; --face2:#0e0f10; --print:#e8e9ea; --print-dim:#9a9ea3; --line:#55595e;
+  --btn1:#4a4d51; --btn2:#2a2c2f; --btn-edge:#0a0a0b; --btn-txt:#e9ebec;
+  --vfd:#58f5dc; --vfd-dim:#0d3733; --vfd-glow:rgba(88,245,220,.55);
+  --led:#34ff6a; --amber:#ffb23e; --red:#ff4a3d;
+  --slot:#050606;
+}
+:root[data-finish="silver"]{
+  --face1:#d7d2c4; --face2:#b3ad9d; --print:#1a1a1a; --print-dim:#4f4c45; --line:#6d695f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050505;color:var(--print);
+  font:12px/1.15 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow-x:hidden}
+button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+
+/* ---------- лицевая панель ---------- */
+#unit{min-height:100%;max-width:640px;margin:0 auto;padding:.8rem;display:flex;flex-direction:column;gap:.8rem;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,.05) 1px 2px),
+    linear-gradient(180deg,var(--face1),var(--face2));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.6)}
+:root[data-finish="silver"] #unit{background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,rgba(0,0,0,.04) 1px 2px),
+    linear-gradient(180deg,var(--face1),var(--face2))}
+html{font-size:13px}
+
+/* шапка: логотип и модель */
+#hdr{display:flex;align-items:center;gap:1.4rem;border-bottom:1px solid var(--line);padding-bottom:.6rem;min-height:3.6rem}
+#logo{font:900 2.8rem/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;text-transform:none;color:var(--print)}
+#logo small{font:400 1rem/1 Arial;letter-spacing:.3em;vertical-align:top;margin-left:.2rem}
+#model{display:flex;flex-direction:column;gap:.25rem;font-size:1.1rem;letter-spacing:.2em}
+#model b{font-size:1.5rem;letter-spacing:.18em}
+#model span{color:var(--print-dim);font-size:.95rem}
+#badges{margin-left:auto;display:flex;gap:.6rem;align-items:center}
+.badge{border:1px solid var(--line);padding:.25rem .6rem;font-size:.9rem;color:var(--print-dim);border-radius:2px;white-space:nowrap}
+#finish{border:1px solid var(--line);padding:.35rem .7rem;font-size:.9rem;border-radius:2px}
+#finish:active{opacity:.6}
+
+/* секции с гравированной подписью */
+.sec{display:flex;flex-direction:column;min-height:0;gap:.5rem}
+.cap{display:flex;align-items:center;gap:.6rem;font-size:.95rem;color:var(--print);letter-spacing:.2em;white-space:nowrap}
+.cap::before,.cap::after{content:"";height:1px;flex:1;background:var(--line)}
+.cap::before{max-width:1rem}
+.cap em{font-style:normal;color:var(--print-dim);letter-spacing:.1em}
+.grp{display:grid;gap:.5rem;flex:1;min-height:0}
+
+/* кнопки Onkyo: тёмные прямоугольные, печать сверху, светодиод в углу */
+.btn{position:relative;min-height:3.6rem;border-radius:2px;
+  background:linear-gradient(180deg,var(--btn1),var(--btn2) 60%,#222427);color:var(--btn-txt);
+  border:1px solid var(--btn-edge);font-size:1.15rem;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 .2rem 0 #000,0 .35rem .5rem rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn:active,.btn.active{transform:translateY(.15rem);box-shadow:0 .05rem 0 #000,inset 0 .15rem .4rem rgba(0,0,0,.6)}
+.btn .led{position:absolute;top:.4rem;right:.45rem;width:.55rem;height:.55rem;border-radius:50%;background:#0d2a12;box-shadow:inset 0 0 2px #000}
+.btn.active .led{background:var(--led);box-shadow:0 0 .6rem var(--led)}
+.btn.sm{font-size:1rem;min-height:2.8rem}
+.btn.power{background:linear-gradient(180deg,#e7e8ea,#a7abb0 60%,#8d9196);color:#111;text-shadow:0 1px 0 rgba(255,255,255,.6);font-size:1.6rem}
+.btn.power.active{background:linear-gradient(180deg,#9a9ea3,#c6c9cd)}
+.btn.power .led{top:.5rem;right:.6rem;width:.7rem;height:.7rem}
+.tr .btn{font-size:1.8rem}
+
+#colA{display:flex;flex-direction:column;gap:.8rem}
+#srcgrp{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+#srcgrp .btn:nth-child(5){grid-column:span 2}
+#trgrp{grid-template-columns:repeat(6,1fr)}
+#modgrp{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+
+/* ---------- VFD ---------- */
+#vfd{background:#010605;border:.35rem solid #000;border-radius:3px;padding:.9rem 1.1rem;color:var(--vfd);
+  box-shadow:inset 0 0 2.5rem rgba(88,245,220,.13),0 0 0 1px var(--line),inset 0 0 0 1px #0a2a27;
+  font-family:"Courier New",ui-monospace,monospace;text-shadow:0 0 .5rem var(--vfd-glow);position:relative;overflow:hidden;
+  display:flex;flex-direction:column;gap:.5rem;min-height:0}
+#vfd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+.vrow{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+#v-src{font-size:3.6rem;font-weight:bold;line-height:1;letter-spacing:.1em}
+#v-time{font-size:3.6rem;line-height:1;font-variant-numeric:tabular-nums}
+#v-sub{display:flex;justify-content:space-between;color:#3fb3a3;font-size:1.05rem}
+#v-title{font-size:2.2rem;white-space:nowrap;overflow:hidden;line-height:1.1}
+#v-title span{display:inline-block}
+#v-title.scroll span{padding-left:100%;animation:marq 14s linear infinite}
+@keyframes marq{to{transform:translateX(-100%)}}
+#flags{display:flex;gap:1.1rem;font-size:1.05rem}
+#flags b{font-weight:normal;color:var(--vfd-dim);text-shadow:none}
+#flags b.on{color:var(--vfd);text-shadow:0 0 .5rem var(--vfd-glow)}
+#specbox{flex:1;min-height:8rem;position:relative}
+#spec{position:absolute;inset:0;width:100%;height:100%;display:block}
+#prog{height:.9rem;border:1px solid #0f4a44;cursor:pointer;position:relative;flex:none}
+#prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--vfd);box-shadow:0 0 .6rem var(--vfd-glow)}
+.vfd-foot{display:flex;justify-content:space-between;font-size:1.05rem;color:#3fb3a3}
+
+/* ---------- эквалайзер ---------- */
+#colC{display:flex;flex-direction:column;gap:.5rem}
+#eq{display:grid;grid-template-columns:repeat(10,1fr);gap:.25rem;flex:1;min-height:0}
+.band{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-height:0}
+.band .db{font:1rem "Courier New",monospace;color:var(--vfd);background:#010605;width:100%;text-align:center;padding:.15rem 0;border-radius:1px;text-shadow:0 0 .4rem var(--vfd-glow)}
+.band .hz{font-size:1rem;color:var(--print)}
+.fader{position:relative;width:100%;flex:1;min-height:9rem;touch-action:none;cursor:ns-resize;outline:none}
+.fader::before{content:"";position:absolute;left:50%;top:.3rem;bottom:.3rem;width:.55rem;margin-left:-.275rem;background:var(--slot);border-radius:.3rem;box-shadow:inset 0 0 .3rem #000,0 1px 0 rgba(255,255,255,.18)}
+.fader .ticks{position:absolute;left:0;right:0;top:.3rem;bottom:.3rem;
+  background:repeating-linear-gradient(180deg,var(--line) 0 1px,transparent 1px calc(100%/8))}
+.fader .ticks{mask:linear-gradient(90deg,#000 0 22%,transparent 22% 78%,#000 78%);-webkit-mask:linear-gradient(90deg,#000 0 22%,transparent 22% 78%,#000 78%)}
+.fader .fcap{position:absolute;left:50%;width:3.2rem;max-width:95%;height:1.8rem;margin:-.9rem 0 0 -1.6rem;border-radius:2px;top:50%;
+  background:linear-gradient(180deg,#8d9196,#3a3d41 48%,#1f2124 52%,#44474b);border:1px solid #000;box-shadow:0 .2rem .4rem rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+.fader .fcap::after{content:"";position:absolute;left:.3rem;right:.3rem;top:50%;height:2px;margin-top:-1px;background:#e8e9ea}
+.fader:focus-visible .fcap{outline:2px solid var(--amber)}
+#presets{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
+#presets .btn,#eqbar .btn{min-height:2.6rem;font-size:1rem}
+#eqbar{display:grid;grid-template-columns:1fr;gap:.4rem}
+
+/* ---------- громкость ---------- */
+#colD{display:flex;flex-direction:column;gap:.8rem;min-height:0}
+#volsec{flex:none}
+#vol{display:flex;align-items:center;gap:1rem;justify-content:center;flex:1;min-height:0}
+.knobwrap{position:relative;height:16rem;aspect-ratio:1;flex:none}
+#ring{position:absolute;inset:0;width:100%;height:100%}
+#knob{position:absolute;inset:13%;border-radius:50%;touch-action:none;cursor:grab;outline:none;
+  background:
+    repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 2deg,rgba(0,0,0,.12) 2deg 4deg),
+    radial-gradient(circle at 35% 30%,#6a6e73,#2a2c2f 55%,#141517);
+  box-shadow:0 .5rem 1rem #000,inset 0 0 0 .2rem #0a0a0b,inset 0 .15rem 0 rgba(255,255,255,.3)}
+#knob:focus-visible{box-shadow:0 0 0 2px var(--amber),0 .5rem 1rem #000}
+#knob i{position:absolute;inset:0;border-radius:50%;transform:rotate(var(--a,-135deg))}
+#knob i::after{content:"";position:absolute;left:50%;top:7%;width:.45rem;height:22%;margin-left:-.225rem;background:#f0f1f2;border-radius:1px;box-shadow:0 0 .3rem rgba(255,255,255,.4)}
+.volside{display:flex;flex-direction:column;gap:.5rem;align-self:stretch;justify-content:center;flex:1;max-width:11rem}
+#volnum{font:bold 3rem/1 "Courier New",monospace;color:var(--vfd);background:#010605;border:.2rem solid #000;box-shadow:0 0 0 1px var(--line);padding:.5rem;text-align:center;text-shadow:0 0 .5rem var(--vfd-glow)}
+#pl{list-style:none;margin:0;padding:0;overflow:auto;background:#010605;border:.2rem solid #000;box-shadow:0 0 0 1px var(--line);border-radius:2px;flex:1;min-height:6rem}
+#pl li{padding:.5rem .8rem;border-bottom:1px solid #0a1514;color:#2fa595;font-family:"Courier New",monospace;font-size:1.15rem;text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pl li.cur{color:var(--vfd);background:#042320;text-shadow:0 0 .4rem var(--vfd-glow)}
+#pl li.empty{cursor:default;text-transform:uppercase;letter-spacing:.08em;white-space:normal}
+#plsec{flex:1}
+input[type=file]{display:none}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;color:var(--vfd);border:1px solid #0f3b38;padding:.6rem 1.2rem;border-radius:3px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;text-transform:none;letter-spacing:0;font-size:1.2rem}
+#toast.show{opacity:1}
+#drop{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;font-size:3rem;color:var(--vfd);z-index:8;border:.3rem dashed var(--vfd)}
+#drop.show{display:flex}
+#unit.standby #vfd,#unit.standby #eq,#unit.standby #volsec{filter:brightness(.25) saturate(.3)}
+
+/* ---------- телефон (по умолчанию): порядок блоков ---------- */
+#hdr .badge{display:none}
+#model span{display:none}
+#model b{font-size:1.15rem;letter-spacing:.1em}
+#presets{grid-template-columns:repeat(3,1fr)}
+#logo{font-size:2.2rem}
+#vfd{height:19rem}
+#colA{order:2}#vfd{order:1}#colD{order:3}#colC{order:4}
+.knobwrap{height:13rem}
+#hdr{order:0}
+.fader{min-height:11rem}
+#colD #plsec{min-height:14rem}
+
+@media (min-width:760px) and (max-width:1099px){ html{font-size:15px} #unit{max-width:900px} }
+
+/* ---------- широкая полоса 1920x515 / 3840x1100: плотная раскладка без пустот ---------- */
+@media (min-width:1100px) and (min-aspect-ratio:2/1){
+  html{font-size:calc(100vh / 51.5)}          /* 1rem = 10px при высоте 515 */
+  html,body{overflow:hidden}
+  #unit{max-width:none;height:100vh;min-height:0;padding:.8rem 1.2rem;display:grid;gap:.8rem 1.2rem;
+    grid-template-columns:.92fr 1.75fr 1.4fr .95fr;grid-template-rows:auto 1fr}
+  #hdr{grid-column:1/-1;order:0}
+  #hdr .badge{display:block}
+  #model span{display:block}
+  #model b{font-size:1.5rem;letter-spacing:.18em}
+  #presets{grid-template-columns:repeat(6,1fr)}
+  #logo{font-size:3rem}
+  #colA,#vfd,#colC,#colD{order:0;height:auto;min-height:0}
+  #vfd{height:auto}
+  .knobwrap{height:100%}
+  #vol{flex:1}
+  #volsec{flex:1.15}
+  #colD #plsec{min-height:0}
+  .fader{min-height:0}
+}
+</style>
+</head>
+<body>
+<div id="unit">
+
+  <header id="hdr">
+    <div id="logo">ONKYO<small>®</small></div>
+    <div id="model"><b>STEREO RECEIVER TX-8270</b><span>Hi-Fi Media Station · Web Audio test bench</span></div>
+    <div id="badges">
+      <span class="badge" id="mode-tag">DEMO</span>
+      <span class="badge">DIGITAL OPTICAL</span>
+      <span class="badge">10-BAND EQ</span>
+      <span class="badge">SPECTRUM ANALYZER</span>
+      <button id="finish" title="Отделка корпуса">FINISH: BLACK</button>
+    </div>
+  </header>
+
+  <!-- A: питание, выбор источника, транспорт, режимы -->
+  <section id="colA">
+    <div class="sec" style="flex:1.25">
+      <div class="cap">INPUT SELECTOR</div>
+      <div class="grp" id="srcgrp"></div>
+    </div>
+    <div class="sec tr" style="flex:.8">
+      <div class="cap">PLAYBACK</div>
+      <div class="grp" id="trgrp">
+        <button class="btn" data-act="prev" title="Предыдущий">⏮</button>
+        <button class="btn" data-act="rew"  title="−10 c">⏪</button>
+        <button class="btn" data-act="play" title="Play/Pause" id="b-play">▶❙❙</button>
+        <button class="btn" data-act="stop" title="Stop">■</button>
+        <button class="btn" data-act="ff"   title="+10 c">⏩</button>
+        <button class="btn" data-act="next" title="Следующий">⏭</button>
+      </div>
+    </div>
+    <div class="sec" style="flex:1.1">
+      <div class="cap">MODE</div>
+      <div class="grp" id="modgrp">
+        <button class="btn sm" id="b-shuf">Shuffle<span class="led"></span></button>
+        <button class="btn sm" id="b-rep">Repeat<span class="led"></span></button>
+        <button class="btn sm" id="b-open">Open files</button>
+        <button class="btn sm" id="b-mute">Muting<span class="led"></span></button>
+        <button class="btn sm" id="b-eq">EQ ON<span class="led"></span></button>
+        <button class="btn sm power" id="b-pwr" style="font-size:1.1rem">Power<span class="led"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- B: VFD -->
+  <div id="vfd" role="status" aria-live="off">
+    <div class="vrow"><span id="v-src">FILES</span><span id="v-time">00:00</span></div>
+    <div id="v-title"><span>NO DISC</span></div>
+    <div id="v-sub"><span id="v-info">LOCAL FILE</span><span id="v-dur">--:--</span></div>
+    <div id="specbox"><canvas id="spec"></canvas></div>
+    <div id="prog" title="Перемотка"><i></i></div>
+    <div class="vrow vfd-foot"><div id="flags"><b id="f-eq">EQ</b><b id="f-shuf">SHUFFLE</b><b id="f-rep">REPEAT</b><b id="f-mute">MUTING</b><b id="f-demo">DEMO</b></div><span id="v-vol">VOL 30</span></div>
+  </div>
+
+  <!-- C: эквалайзер -->
+  <section id="colC" class="sec">
+    <div class="cap">GRAPHIC EQUALIZER <em id="eq-state">· ON</em></div>
+    <div id="eq"></div>
+    <div id="presets"></div>
+    <div id="eqbar"><button class="btn" id="b-eq2" style="grid-column:1/-1">EQ bypass<span class="led"></span></button></div>
+  </section>
+
+  <!-- D: громкость + плейлист -->
+  <div id="colD">
+    <section class="sec" id="volsec">
+      <div class="cap">VOLUME <em id="vol-db">-42 dB</em></div>
+      <div id="vol">
+        <div class="knobwrap"><canvas id="ring"></canvas><div id="knob" tabindex="0" role="slider" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+        <div class="volside">
+          <div id="volnum">30</div>
+          <button class="btn sm" id="b-vup">VOL +</button>
+          <button class="btn sm" id="b-vdn">VOL −</button>
+        </div>
+      </div>
+    </section>
+    <section class="sec" id="plsec">
+      <div class="cap">PLAYLIST <em id="pl-count">0</em></div>
+      <ul id="pl"></ul>
+    </section>
+  </div>
+</div>
+
+<input type="file" id="file" accept="audio/*" multiple>
+<div id="toast"></div>
+<div id="drop">DROP AUDIO FILES</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   HI-FI STATION — каркас интерфейса. Тестовые данные + Web Audio.
+   Бэкенд (MPD / CamillaDSP / shairport-sync) подключим позже: все
+   обращения к «железу» собраны в объекте Backend ниже.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const fmt = s => { if(!isFinite(s)) return "--:--"; s=Math.floor(s); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800);}
+
+/* ---------- состояние ---------- */
+const SOURCES = [
+  {id:"cd",  name:"CD",        demo:true,  idle:"NO DISC"},
+  {id:"air", name:"AirPlay",   demo:true,  idle:"WAITING FOR AIRPLAY"},
+  {id:"bt",  name:"Bluetooth", demo:true,  idle:"NOT PAIRED"},
+  {id:"net", name:"Сеть",      demo:true,  idle:"NETWORK RADIO"},
+  {id:"file",name:"Файлы",     demo:false, idle:"OPEN FILES"},
+];
+const DEMO_TRACKS = {
+  cd:  ["01 Neon Tokyo Night","02 Midnight Cruiser","03 Seaside Highway"],
+  air: ["iPhone — Now Playing"],
+  bt:  ["Pixel — Bluetooth A2DP"],
+  net: ["FM Tokyo (stream)"],
+};
+const BANDS = [31,62,125,250,500,1000,2000,4000,8000,16000];
+const PRESETS = {
+  Flat:[0,0,0,0,0,0,0,0,0,0],
+  Rock:[4,3,1,-2,-3,-1,2,4,5,5],
+  Jazz:[3,2,1,2,-2,-2,0,1,3,4],
+  Vocal:[-2,-2,-1,1,3,4,3,1,-1,-2],
+  Loudness:[6,4,1,0,-1,0,0,2,4,6],
+  "Bass+":[7,6,4,2,0,0,0,0,0,0],
+};
+const S = {
+  src:"file", playing:false, vol:30, mute:false, eqOn:true, gains:Array(10).fill(0),
+  shuffle:false, repeat:false, list:[], idx:-1, demoIdx:0, power:true, finish:"black",
+};
+try{ Object.assign(S, JSON.parse(localStorage.getItem("hifi")||"{}"), {playing:false,list:[],idx:-1,power:true}); }catch(e){}
+const save = () => localStorage.setItem("hifi", JSON.stringify({src:S.src,vol:S.vol,eqOn:S.eqOn,gains:S.gains,shuffle:S.shuffle,repeat:S.repeat,finish:S.finish}));
+
+/* ---------- Backend: заглушка под MPD/CamillaDSP/eISCP ---------- */
+const Backend = {
+  setVolume(v){ /* позже: WebSocket → CamillaDSP / eISCP MVLUP */ },
+  setSource(id){ /* позже: переключение MPD / shairport-sync / bluetooth */ },
+  setEq(g){ /* позже: CamillaDSP set_config */ },
+};
+
+/* ---------- Web Audio ---------- */
+let ctx, eqNodes=[], preamp, master, analyser, mediaEl, mediaSrc, demoBus;
+function initAudio(){
+  if(ctx) return;
+  ctx = new (window.AudioContext||window.webkitAudioContext)();
+  BANDS.forEach((f,i)=>{
+    const b = ctx.createBiquadFilter();
+    b.type = i===0?"lowshelf":i===9?"highshelf":"peaking";
+    b.frequency.value=f; b.Q.value=1.1; b.gain.value=0; eqNodes.push(b);
+  });
+  preamp = ctx.createGain(); master = ctx.createGain();
+  analyser = ctx.createAnalyser(); analyser.fftSize=4096; analyser.smoothingTimeConstant=.78;
+  analyser.minDecibels=-90; analyser.maxDecibels=-10;
+  const dyn = ctx.createDynamicsCompressor(); dyn.threshold.value=-3; dyn.ratio.value=20; dyn.knee.value=0; // защита от клиппинга при буст-EQ
+  demoBus = ctx.createGain();
+  mediaEl = new Audio(); mediaEl.crossOrigin="anonymous"; mediaEl.preload="auto";
+  mediaSrc = ctx.createMediaElementSource(mediaEl);
+  mediaSrc.connect(eqNodes[0]); demoBus.connect(eqNodes[0]);
+  eqNodes.reduce((a,b)=>(a.connect(b),b)).connect(preamp);
+  preamp.connect(dyn); dyn.connect(master); master.connect(analyser); analyser.connect(ctx.destination);
+  mediaEl.addEventListener("ended", ()=>next(true));
+  mediaEl.addEventListener("loadedmetadata", ()=>{ $("#v-info").textContent = "LOCAL FILE"; });
+  applyEq(); applyVol();
+}
+function volToGain(v){ return v<=0?0:Math.pow(10,((v-100)*0.6)/20); }  // 0..100 → -60 dB..0 dB
+function volDb(v){ return v<=0?"-∞":((v-100)*0.6).toFixed(0); }
+function applyVol(){ if(!ctx) return; master.gain.setTargetAtTime(S.mute?0:volToGain(S.vol), ctx.currentTime, .03); }
+function applyEq(){
+  if(!ctx) return;
+  const maxBoost = Math.max(0,...S.gains);
+  eqNodes.forEach((n,i)=> n.gain.setTargetAtTime(S.eqOn?S.gains[i]:0, ctx.currentTime, .03));
+  preamp.gain.setTargetAtTime(S.eqOn?Math.pow(10,-maxBoost/20):1, ctx.currentTime, .05); // авто-преампликатор
+}
+
+/* ---------- Демо-генератор (тестовый сигнал для CD/AirPlay/BT/Сеть) ---------- */
+let demoTimer=null, demoStep=0, demoStart=0, demoOffset=0;
+function noiseBuf(){ const b=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; }
+let _nb;
+function demoTick(){
+  const t=ctx.currentTime+.02, s=demoStep++, sc=[0,3,7,10,12,10,7,3], root=[55,55,65.4,49][Math.floor(s/16)%4];
+  // бас
+  if(s%2===0){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sawtooth"; o.frequency.value=root*Math.pow(2,sc[(s/2)%8|0]/24*0+((s/2)%4===3?7:0)/12);
+    const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(150,t+.22);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.35,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+.24);
+    o.connect(f).connect(g).connect(demoBus); o.start(t); o.stop(t+.26); }
+  // кик
+  if(s%4===0){ const o=ctx.createOscillator(),g=ctx.createGain(); o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(40,t+.12);
+    g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.28); o.connect(g).connect(demoBus); o.start(t); o.stop(t+.3); }
+  // хэт / снейр
+  if(s%2===1 || s%4===2){ _nb=_nb||noiseBuf(); const n=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter(); n.buffer=_nb;
+    const snare=s%8===4; f.type=snare?"bandpass":"highpass"; f.frequency.value=snare?1800:7000;
+    g.gain.setValueAtTime(snare?.5:.18,t); g.gain.exponentialRampToValueAtTime(.001,t+(snare?.18:.05)); n.connect(f).connect(g).connect(demoBus); n.start(t); n.stop(t+.25); }
+  // лид-арпеджио
+  { const o=ctx.createOscillator(),g=ctx.createGain(); o.type="square"; o.frequency.value=root*8*Math.pow(2,sc[s%8]/12);
+    const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=2800;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.07,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+.2);
+    o.connect(f).connect(g).connect(demoBus); o.start(t); o.stop(t+.22); }
+}
+function demoPlay(){ if(demoTimer) return; demoStart=ctx.currentTime-demoOffset; demoTimer=setInterval(demoTick,125); }
+function demoPause(){ if(!demoTimer) return; clearInterval(demoTimer); demoTimer=null; demoOffset=ctx.currentTime-demoStart; }
+function demoStop(){ demoPause(); demoOffset=0; demoStep=0; }
+
+/* ---------- Воспроизведение ---------- */
+const isDemo = () => SOURCES.find(s=>s.id===S.src).demo;
+function curTitle(){
+  if(isDemo()){ const l=DEMO_TRACKS[S.src]; return l[S.demoIdx%l.length]; }
+  return S.idx>=0 ? S.list[S.idx].name : SOURCES.find(s=>s.id===S.src).idle;
+}
+function curTime(){ return isDemo() ? (S.playing ? ctx.currentTime-demoStart : demoOffset) : (mediaEl?mediaEl.currentTime:0); }
+function curDur(){ return isDemo()?NaN:(mediaEl&&isFinite(mediaEl.duration)?mediaEl.duration:NaN); }
+
+async function play(){
+  if(!S.power){ toast("STANDBY — нажмите POWER"); return; }
+  initAudio(); await ctx.resume();
+  if(isDemo()){ demoPlay(); S.playing=true; }
+  else{
+    if(S.idx<0){ if(S.list.length){ loadTrack(0); } else { $("#file").click(); return; } }
+    await mediaEl.play().catch(()=>{}); S.playing=!mediaEl.paused;
+  }
+  ui();
+}
+function pause(){ if(!ctx) return; if(isDemo()) demoPause(); else mediaEl.pause(); S.playing=false; ui(); }
+function stop(){ if(!ctx){return;} demoStop(); if(mediaEl){ mediaEl.pause(); try{mediaEl.currentTime=0;}catch(e){} } S.playing=false; ui(); }
+function loadTrack(i){
+  S.idx=i; mediaEl.src=S.list[i].url; renderPl(); setTitle();
+}
+function next(auto){
+  if(isDemo()){ S.demoIdx=(S.demoIdx+1)%DEMO_TRACKS[S.src].length; demoStep=0; demoOffset=0; demoStart=ctx?ctx.currentTime:0; setTitle(); ui(); return; }
+  if(!S.list.length) return;
+  let n;
+  if(S.shuffle && S.list.length>1){ do{ n=Math.floor(Math.random()*S.list.length);}while(n===S.idx); }
+  else{ n=S.idx+1; if(n>=S.list.length){ if(S.repeat||!auto) n=0; else { stop(); return; } } }
+  loadTrack(n); if(S.playing||auto) play();
+}
+function prev(){
+  if(isDemo()){ const l=DEMO_TRACKS[S.src]; S.demoIdx=(S.demoIdx+l.length-1)%l.length; demoStep=0; demoOffset=0; setTitle(); return; }
+  if(!S.list.length) return;
+  if(mediaEl.currentTime>3){ mediaEl.currentTime=0; return; }
+  loadTrack((S.idx+S.list.length-1)%S.list.length); if(S.playing) play();
+}
+function seekBy(d){ if(isDemo()||!mediaEl) return; mediaEl.currentTime=clamp(mediaEl.currentTime+d,0,mediaEl.duration||0); }
+function setSource(id){
+  if(id===S.src) return;
+  const was=S.playing; stop(); S.src=id; Backend.setSource(id); S.demoIdx=0;
+  renderSources(); setTitle(); renderPl(); save(); ui();
+  if(isDemo() && was) play();
+}
+function addFiles(files){
+  const a=[...files].filter(f=>f.type.startsWith("audio/")||/\.(mp3|flac|wav|ogg|m4a|aac|opus)$/i.test(f.name));
+  if(!a.length){ toast("Нет аудиофайлов"); return; }
+  a.forEach(f=>S.list.push({name:f.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(f)}));
+  if(S.src!=="file") setSource("file");
+  initAudio(); if(S.idx<0) loadTrack(0);
+  renderPl(); toast("Добавлено: "+a.length);
+  if(!S.playing) play();
+}
+
+/* ---------- UI: источники, плейлист, эквалайзер ---------- */
+function renderSources(){
+  const box=$("#srcgrp"); box.innerHTML="";
+  SOURCES.forEach(s=>{ const b=document.createElement("button"); b.className="btn"+(s.id===S.src?" active":""); b.innerHTML=s.name+'<span class="led"></span>';
+    b.onclick=()=>setSource(s.id); box.appendChild(b); });
+}
+function renderPl(){
+  const ul=$("#pl"); ul.innerHTML="";
+  if(!S.list.length){ ul.innerHTML='<li class="empty">Нет файлов — нажмите Open files или перетащите сюда</li>'; }
+  S.list.forEach((t,i)=>{ const li=document.createElement("li"); li.textContent=String(i+1).padStart(2,"0")+"  "+t.name; if(i===S.idx) li.className="cur";
+    li.onclick=()=>{ initAudio(); if(S.src!=="file") setSource("file"); loadTrack(i); play(); }; ul.appendChild(li); });
+  $("#pl-count").textContent=S.list.length;
+}
+function setTitle(){
+  const t=$("#v-title"), sp=t.firstElementChild; sp.textContent=curTitle();
+  t.classList.remove("scroll"); requestAnimationFrame(()=>{ t.classList.toggle("scroll", sp.scrollWidth-100 > t.clientWidth*0.0 && sp.textContent.length*11>t.clientWidth); });
+  $("#v-src").textContent=SOURCES.find(s=>s.id===S.src).name.toUpperCase();
+  $("#mode-tag").textContent=isDemo()?"DEMO":"FILE";
+  $("#f-demo").classList.toggle("on",isDemo());
+  $("#v-info").textContent=isDemo()?"TEST SIGNAL":"LOCAL FILE";
+}
+function ui(){
+  $("#b-play").classList.toggle("active",S.playing);
+  $("#b-shuf").classList.toggle("active",S.shuffle);
+  $("#b-rep").classList.toggle("active",S.repeat);
+  $("#b-mute").classList.toggle("active",S.mute);
+  $("#b-eq").classList.toggle("active",S.eqOn);
+  $("#b-eq").firstChild.textContent=S.eqOn?"EQ ON":"EQ OFF";
+  $("#eq-state").textContent=S.eqOn?"· ON":"· BYPASS";
+  $("#b-eq2").classList.toggle("active",!S.eqOn);
+  $("#b-pwr").classList.toggle("active",S.power);
+  $("#unit").classList.toggle("standby",!S.power);
+  $("#v-vol").textContent="VOL "+(S.mute?"--":S.vol);
+  $("#f-eq").classList.toggle("on",S.eqOn);
+  $("#f-shuf").classList.toggle("on",S.shuffle);
+  $("#f-rep").classList.toggle("on",S.repeat);
+  $("#f-mute").classList.toggle("on",S.mute);
+}
+
+/* эквалайзер: самодельные вертикальные фейдеры (pointer events — работают с пальцем и мышью) */
+const faders=[];
+function buildEq(){
+  const box=$("#eq"); box.innerHTML="";
+  BANDS.forEach((f,i)=>{
+    const w=document.createElement("div"); w.className="band";
+    w.innerHTML=`<div class="db"></div><div class="fader" tabindex="0" role="slider" aria-valuemin="-12" aria-valuemax="12" aria-label="${f} Hz"><div class="ticks"></div><div class="fcap"></div></div><div class="hz">${f>=1000?(f/1000)+"k":f}</div>`;
+    const fd=w.querySelector(".fader"), cap=w.querySelector(".fader .fcap"), db=w.querySelector(".db");
+    const draw=()=>{ const g=S.gains[i]; cap.style.top=((12-g)/24*92+4)+"%"; db.textContent=(g>0?"+":"")+g; fd.setAttribute("aria-valuenow",g); };
+    const set=g=>{ S.gains[i]=clamp(Math.round(g),-12,12); draw(); applyEq(); Backend.setEq(S.gains); save(); };
+    const fromY=y=>{ const r=fd.getBoundingClientRect(); const p=clamp((y-r.top-r.height*.04)/(r.height*.92),0,1); set(12-p*24); };
+    fd.addEventListener("pointerdown",e=>{ fd.setPointerCapture(e.pointerId); fromY(e.clientY); });
+    fd.addEventListener("pointermove",e=>{ if(fd.hasPointerCapture(e.pointerId)) fromY(e.clientY); });
+    fd.addEventListener("dblclick",()=>set(0));
+    fd.addEventListener("keydown",e=>{ if(e.key==="ArrowUp"){set(S.gains[i]+1);e.preventDefault();} if(e.key==="ArrowDown"){set(S.gains[i]-1);e.preventDefault();} if(e.key==="0"){set(0);} });
+    box.appendChild(w); faders.push(draw); draw();
+  });
+  const pb=$("#presets");
+  Object.keys(PRESETS).forEach(n=>{ const b=document.createElement("button"); b.className="btn dark"; b.style.minHeight="34px"; b.style.padding="4px 8px"; b.textContent=n;
+    b.onclick=()=>{ S.gains=[...PRESETS[n]]; faders.forEach(d=>d()); applyEq(); Backend.setEq(S.gains); save(); toast("EQ: "+n); }; pb.appendChild(b); });
+}
+
+/* ---------- громкость: ручка + LED-шкала ---------- */
+const ring=$("#ring"), rctx=ring.getContext("2d");
+function drawRing(){
+  const dpr=devicePixelRatio||1, W=ring.clientWidth, H=ring.clientHeight;
+  if(ring.width!==W*dpr){ ring.width=W*dpr; ring.height=H*dpr; }
+  rctx.setTransform(dpr,0,0,dpr,0,0); rctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2, r=W/2-W*.045, N=21, lit=Math.round(S.vol/100*N);
+  for(let i=0;i<N;i++){
+    const a=(-135+270*i/(N-1)-90)*Math.PI/180, x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r, on=i<lit&&!S.mute;
+    const col=i>=17?"#ff4a3d":i>=13?"#ffb347":"#6dff7a";
+    rctx.beginPath(); rctx.arc(x,y,Math.max(2.5,W*.021),0,7); rctx.fillStyle=on?col:"#2c3136"; rctx.shadowColor=col; rctx.shadowBlur=on?8:0; rctx.fill();
+  }
+  rctx.shadowBlur=0;
+  $("#knob i").style.setProperty("--a",(-135+270*S.vol/100)+"deg");
+  $("#volnum").textContent=S.mute?"MUTE":String(Math.round(S.vol)).padStart(2,"0");
+  $("#vol-db").textContent=S.mute?"MUTE":volDb(S.vol)+" dB";
+  $("#knob").setAttribute("aria-valuenow",Math.round(S.vol));
+}
+function setVol(v){ S.vol=clamp(Math.round(v),0,100); if(S.mute&&v>0) S.mute=false; applyVol(); Backend.setVolume(S.vol); drawRing(); ui(); save(); }
+(function(){
+  const k=$("#knob"); let drag=null;
+  k.addEventListener("pointerdown",e=>{ k.setPointerCapture(e.pointerId); drag={y:e.clientY,x:e.clientX,v:S.vol}; });
+  k.addEventListener("pointermove",e=>{ if(!drag) return; setVol(drag.v+((drag.y-e.clientY)+(e.clientX-drag.x))*0.5); });
+  k.addEventListener("pointerup",()=>drag=null); k.addEventListener("pointercancel",()=>drag=null);
+  k.addEventListener("wheel",e=>{ e.preventDefault(); setVol(S.vol+(e.deltaY<0?2:-2)); },{passive:false});
+  k.addEventListener("keydown",e=>{ if(e.key==="ArrowUp"||e.key==="ArrowRight"){setVol(S.vol+2);e.preventDefault();} if(e.key==="ArrowDown"||e.key==="ArrowLeft"){setVol(S.vol-2);e.preventDefault();} });
+})();
+
+/* ---------- анализатор спектра на VFD ---------- */
+const cv=$("#spec"), c2=cv.getContext("2d"), peaks=new Float32Array(160), lvl=new Float32Array(160);
+let bins=null;
+function drawSpec(){
+  const dpr=devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+  c2.setTransform(dpr,0,0,dpr,0,0); c2.clearRect(0,0,W,H);
+  const fs=Math.max(9,Math.min(14,H/12)), padL=fs*2.8, padB=fs*1.6, aw=W-padL, ah=H-padB;
+  const NB=Math.max(16,Math.min(96,Math.floor(aw/(Math.max(6,ah/9)))));
+  let data=null;
+  if(analyser&&S.power){ bins=bins||new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(bins); data=bins; }
+  const gap=Math.max(1.5,aw/NB*.16), bw=(aw-gap*(NB-1))/NB, segH=Math.max(2.5,ah/26-1.5), segGap=Math.max(1,segH*.4), segs=Math.floor(ah/(segH+segGap));
+  // шкала dB и Hz
+  c2.font=fs+"px 'Courier New',monospace"; c2.fillStyle="#2fa595"; c2.textBaseline="middle"; c2.textAlign="right";
+  [0,-10,-20,-30,-40].forEach((db,i)=>{ const y=ah*(i/5)+segH; c2.fillText(db,padL-fs*.6,y); c2.fillRect(padL-fs*.35,y-.5,fs*.3,1); });
+  c2.textAlign="center"; c2.textBaseline="top";
+  [50,100,200,500,1000,2000,5000,10000,16000].forEach(f=>{ const p=Math.log(f/30)/Math.log(18000/30); c2.fillText(f>=1000?(f/1000)+"k":f,padL+p*aw,ah+fs*.3); });
+  for(let b=0;b<NB;b++){
+    let v=0;
+    if(data){
+      const f0=30*Math.pow(18000/30,b/NB), f1=30*Math.pow(18000/30,(b+1)/NB), hz=ctx.sampleRate/2/data.length;
+      const i0=Math.floor(f0/hz), i1=Math.max(i0+1,Math.ceil(f1/hz)); let m=0; for(let i=i0;i<i1&&i<data.length;i++) m=Math.max(m,data[i]);
+      v=Math.pow(m/255,1.6);
+    }
+    lvl[b]=Math.max(v,lvl[b]-.03); peaks[b]=Math.max(peaks[b]-.006,lvl[b]);
+    const n=Math.round(lvl[b]*segs), x=padL+b*(bw+gap);
+    for(let s=0;s<segs;s++){
+      const y=ah-(s+1)*(segH+segGap)+segGap, on=s<n;
+      c2.fillStyle=on?(s>segs*.85?"#ff8a6b":s>segs*.68?"#c8ffb0":"#58f5dc"):"#08302d";
+      if(on){ c2.shadowColor="#58f5dc"; c2.shadowBlur=4; } else c2.shadowBlur=0;
+      c2.fillRect(x,y,bw,segH);
+    }
+    c2.shadowBlur=0;
+    if(peaks[b]>0.02){ const py=ah-Math.round(peaks[b]*segs+1)*(segH+segGap)+segGap; c2.fillStyle="#e6fffb"; c2.fillRect(x,py,bw,segH); }
+  }
+}
+function loop(){
+  drawSpec();
+  $("#v-time").textContent = fmt(curTime()) + (isFinite(curDur())?"":"");
+  const d=curDur(); $("#v-dur").textContent=isFinite(d)?fmt(d):"--:--";
+  $("#prog i").style.width=(isFinite(d)&&d>0?curTime()/d*100:(isDemo()&&S.playing?(curTime()%32)/32*100:0))+"%";
+  requestAnimationFrame(loop);
+}
+
+/* ---------- события ---------- */
+document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+  const a=b.dataset.act;
+  if(a==="play") (S.playing?pause():play());
+  else if(a==="stop") stop(); else if(a==="next") next(false); else if(a==="prev") prev();
+  else if(a==="ff") seekBy(10); else if(a==="rew") seekBy(-10);
+});
+$("#prog").addEventListener("pointerdown",e=>{ const d=curDur(); if(!isFinite(d)) return; const r=e.currentTarget.getBoundingClientRect(); mediaEl.currentTime=clamp((e.clientX-r.left)/r.width,0,1)*d; });
+$("#b-eq2").onclick=()=>$("#b-eq").click();
+$("#b-pwr").onclick=()=>{ S.power=!S.power; if(!S.power) stop(); ui(); toast(S.power?"POWER ON":"STANDBY"); };
+function applyFinish(){ document.documentElement.dataset.finish=S.finish; $("#finish").textContent="FINISH: "+S.finish.toUpperCase(); document.querySelector('meta[name=theme-color]').content=S.finish==="silver"?"#b3ad9d":"#0c0d0e"; }
+$("#finish").onclick=()=>{ S.finish=S.finish==="black"?"silver":"black"; applyFinish(); save(); };
+$("#b-shuf").onclick=()=>{S.shuffle=!S.shuffle;ui();save();};
+$("#b-rep").onclick=()=>{S.repeat=!S.repeat;ui();save();};
+$("#b-open").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{ addFiles(e.target.files); e.target.value=""; };
+$("#b-mute").onclick=()=>{S.mute=!S.mute;applyVol();drawRing();ui();};
+$("#b-vup").onclick=()=>setVol(S.vol+2); $("#b-vdn").onclick=()=>setVol(S.vol-2);
+$("#b-eq").onclick=()=>{S.eqOn=!S.eqOn;applyEq();ui();save();};
+addEventListener("keydown",e=>{
+  if(e.target.matches("[role=slider]")||e.target.tagName==="INPUT") return;
+  if(e.code==="Space"){ e.preventDefault(); S.playing?pause():play(); }
+  else if(e.key==="ArrowRight") next(false); else if(e.key==="ArrowLeft") prev();
+  else if(e.key==="m"||e.key==="M"){ S.mute=!S.mute; applyVol(); drawRing(); ui(); }
+});
+let dc=0;
+addEventListener("dragenter",e=>{e.preventDefault();dc++;$("#drop").classList.add("show");});
+addEventListener("dragleave",()=>{if(--dc<=0){dc=0;$("#drop").classList.remove("show");}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();dc=0;$("#drop").classList.remove("show");addFiles(e.dataTransfer.files);});
+addEventListener("resize",()=>{drawRing();setTitle();});
+
+/* ---------- старт ---------- */
+applyFinish(); buildEq(); renderSources(); renderPl(); setTitle(); ui(); drawRing(); loop();
+</script>
+</body>
+</html>
