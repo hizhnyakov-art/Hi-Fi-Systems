@@ -280,7 +280,7 @@ html.vf #trgrp .btn{font-size:1.4rem}
 #nowbar span:first-child{overflow:hidden;text-overflow:ellipsis;margin-right:10px}
 html.nfg #nowbar>*+*{margin-left:10px}
 #specbox{cursor:pointer}
-#b-viz{border:1px solid var(--line);padding:.35rem .7rem;font-size:.9rem;border-radius:2px;color:var(--amber);border-color:var(--amber)}
+#b-viz,.vb{border:1px solid var(--line);padding:.35rem .7rem;font-size:.9rem;border-radius:2px;color:var(--amber);border-color:var(--amber)}
 html.vw #trgrp .btn{font-size:1.3rem}
 #vslbar svg{flex:none;color:var(--print)}
 #vsl{flex:1;height:44px;position:relative;cursor:pointer;outline:none}
@@ -302,6 +302,7 @@ html.vw #trgrp .btn{font-size:1.3rem}
       <span class="badge">DIGITAL OPTICAL</span>
       <span class="badge">10-BAND EQ</span>
       <span class="badge">SPECTRUM ANALYZER</span>
+      <button id="b-gm" class="vb" title="Чувствительность визуализации: меньше">УР −</button><button id="b-ga" class="vb" title="Авто-уровень вкл/выкл">УР: АВТО</button><button id="b-gp" class="vb" title="Чувствительность визуализации: больше">УР +</button>
       <button id="b-viz" title="Вид визуализации (можно также коснуться спектра)">ВИД: LED</button>
       <button id="b-view" title="Переключить режим: компактный / широкий (для iPad)">РЕЖИМ: КОМПАКТ</button>
       <button id="finish" title="Отделка корпуса">FINISH: BLACK</button>
@@ -449,10 +450,10 @@ const PRESETS = {
 };
 const S = {
   src:"file", playing:false, vol:30, mute:false, eqOn:true, gains:Array(10).fill(0),
-  shuffle:false, repeat:false, list:[], idx:-1, demoIdx:0, power:true, finish:"black", view:"main", eqOpen:true, eqOpenF:false, viz:"led",
+  shuffle:false, repeat:false, list:[], idx:-1, demoIdx:0, power:true, finish:"black", view:"main", eqOpen:true, eqOpenF:false, viz:"led", gain:0, auto:true,
 };
 try{ Object.assign(S, JSON.parse(localStorage.getItem("hifi")||"{}"), {playing:false,list:[],idx:-1,power:true}); }catch(e){}
-const save = () => localStorage.setItem("hifi", JSON.stringify({src:S.src,vol:S.vol,eqOn:S.eqOn,gains:S.gains,shuffle:S.shuffle,repeat:S.repeat,finish:S.finish,view:S.view,eqOpen:S.eqOpen,eqOpenF:S.eqOpenF,viz:S.viz}));
+const save = () => localStorage.setItem("hifi", JSON.stringify({src:S.src,vol:S.vol,eqOn:S.eqOn,gains:S.gains,shuffle:S.shuffle,repeat:S.repeat,finish:S.finish,view:S.view,eqOpen:S.eqOpen,eqOpenF:S.eqOpenF,viz:S.viz,gain:S.gain,auto:S.auto}));
 
 /* ---------- Backend: заглушка под MPD/CamillaDSP/eISCP ---------- */
 const Backend = {
@@ -557,17 +558,20 @@ function initAudio(){
     b.frequency.value=f; b.Q.value=1.1; b.gain.value=0; eqNodes.push(b);
   });
   preamp = ctx.createGain(); master = ctx.createGain();
-  analyser = ctx.createAnalyser(); analyser.fftSize=4096; analyser.smoothingTimeConstant=.78;
-  analyser.minDecibels=-90; analyser.maxDecibels=-10;
+  analyser = ctx.createAnalyser(); analyser.fftSize=4096; analyser.smoothingTimeConstant=.55;
+  analyser.minDecibels=-85; analyser.maxDecibels=-22;
   const dyn = ctx.createDynamicsCompressor(); dyn.threshold.value=-3; dyn.ratio.value=20; dyn.knee.value=0; // защита от клиппинга при буст-EQ
   demoBus = ctx.createGain();
   mediaEl = new Audio(); mediaEl.crossOrigin="anonymous"; mediaEl.preload="auto";
   mediaSrc = ctx.createMediaElementSource(mediaEl);
   mediaSrc.connect(eqNodes[0]); demoBus.connect(eqNodes[0]);
   eqNodes.reduce((a,b)=>(a.connect(b),b)).connect(preamp);
-  preamp.connect(dyn); dyn.connect(master); master.connect(analyser); analyser.connect(ctx.destination);
-  master.channelCount=2; master.channelCountMode="explicit";            // моно-сигнал → оба канала
-  const sp=ctx.createChannelSplitter(2); master.connect(sp);
+  // анализаторы снимают сигнал ДО регулятора громкости: картинка не зависит от VOL
+  preamp.connect(dyn); dyn.connect(master); master.connect(ctx.destination);
+  dyn.channelCount=2; dyn.channelCountMode="explicit";                  // моно-сигнал → оба канала
+  const az=ctx.createGain(); az.gain.value=0; analyser.connect(az); az.connect(ctx.destination);  // Safari обрабатывает только подключённые узлы
+  dyn.connect(analyser);
+  const sp=ctx.createChannelSplitter(2); dyn.connect(sp);
   aL=ctx.createAnalyser(); aR=ctx.createAnalyser(); aL.fftSize=2048; aR.fftSize=2048; aL.smoothingTimeConstant=0; aR.smoothingTimeConstant=0;
   sp.connect(aL,0); sp.connect(aR,1); tL=new Uint8Array(2048); tR=new Uint8Array(2048);
   const zg=ctx.createGain(); zg.gain.value=0; aL.connect(zg); aR.connect(zg); zg.connect(ctx.destination);  // Safari обрабатывает только подключённые узлы
@@ -784,17 +788,20 @@ const cv=$("#spec"), c2=cv.getContext("2d"), peaks=new Float32Array(160), lvl=ne
 let bins=null, aL=null, aR=null, tL=null, tR=null, sg=null, sgx=null, vuL=-20, vuR=-20, LUT=null;
 const SR=()=>ctx?ctx.sampleRate:RSR;
 function getBins(){ if(!(analyser&&S.power)) return null; bins=bins||new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(bins); return bins; }
+let agc=.5;   // авто-усиление: медленно следит за недавним максимумом, чтобы пики доходили до верха при любой записи
 function fillBands(NB,F0,F1){
-  const data=getBins();
+  const data=getBins(), raw=new Float32Array(NB); let fm=0;
   for(let b=0;b<NB;b++){
     let v=0;
     if(data){
       const f0=F0*Math.pow(F1/F0,b/NB), f1=F0*Math.pow(F1/F0,(b+1)/NB), hz=SR()/2/data.length;
       const i0=Math.floor(f0/hz), i1=Math.max(i0+1,Math.ceil(f1/hz)); let m=0; for(let i=i0;i<i1&&i<data.length;i++) m=Math.max(m,data[i]);
-      v=Math.pow(m/255,1.6);
+      v=Math.pow(m/255,1.4)*(1+.7*b/NB);      // небольшой подъём высоких частот
     }
-    lvl[b]=Math.max(v,lvl[b]-.03); peaks[b]=Math.max(peaks[b]-.006,lvl[b]);
+    raw[b]=v; if(v>fm) fm=v;
   }
+  agc=Math.max(fm,agc*.9985,.2); const k=(S.auto?Math.min(1/agc,4)*.95:1.2)*Math.pow(10,S.gain/20);
+  for(let b=0;b<NB;b++){ const v=Math.min(1,raw[b]*k); lvl[b]=Math.max(v,lvl[b]-.045); peaks[b]=Math.max(peaks[b]-.008,lvl[b]); }
 }
 function axisDb(padL,aw,ah,fs){
   c2.font=fs+"px 'Courier New',monospace"; c2.textBaseline="middle"; c2.textAlign="right";
@@ -890,13 +897,17 @@ function dial(x,y,w,h,val,label){
 }
 function vVu(W,H,fs,padL,padB,aw,ah){
   let tl=-40,tr=-40;
-  if(aL&&S.power){ aL.getByteTimeDomainData(tL); aR.getByteTimeDomainData(tR); tl=rmsDb(tL)+20; tr=rmsDb(tR)+20; }
-  vuL+=(tl-vuL)*(tl>vuL?.3:.08); vuR+=(tr-vuR)*(tr>vuR?.3:.08);
+  if(aL&&S.power){ aL.getByteTimeDomainData(tL); aR.getByteTimeDomainData(tR); tl=rmsDb(tL)+14+S.gain; tr=rmsDb(tR)+14+S.gain; }
+  vuL+=(tl-vuL)*(tl>vuL?.55:.12); vuR+=(tr-vuR)*(tr>vuR?.55:.12);
   const g=8, w=(W-g*3)/2, h=H-g*2;
   dial(g,g,w,h,vuL,"VU  L"); dial(g*2+w,g,w,h,vuR,"VU  R");
 }
 const VFN={led:vLed,rta:vRta,curve:vCurve,scope:vScope,sgram:vSgram,vu:vVu};
 function applyViz(){ const v=VIZ.filter(x=>x[0]===S.viz)[0]||VIZ[0]; S.viz=v[0]; $("#b-viz").textContent="ВИД: "+v[1]; }
+function applyGain(){ $("#b-ga").textContent="УР: "+(S.auto?"АВТО":"РУЧН.")+(S.gain?" "+(S.gain>0?"+":"")+S.gain+" dB":""); $("#b-ga").classList.toggle("active",S.auto); }
+function setGain(d){ S.gain=clamp((S.gain||0)+d,-18,24); applyGain(); save(); toast("Уровень визуализации: "+(S.gain>0?"+":"")+S.gain+" dB"); }
+$("#b-gm").onclick=e=>{ e.stopPropagation(); setGain(-3); }; $("#b-gp").onclick=e=>{ e.stopPropagation(); setGain(3); };
+$("#b-ga").onclick=e=>{ e.stopPropagation(); S.auto=!S.auto; agc=.5; applyGain(); save(); toast(S.auto?"Авто-уровень: ВКЛ":"Авто-уровень: ВЫКЛ (ручной)"); };
 function nextViz(){ let i=0; VIZ.forEach((x,k)=>{ if(x[0]===S.viz) i=k; }); S.viz=VIZ[(i+1)%VIZ.length][0]; applyViz(); save(); }
 function drawSpec(){
   const dpr=devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
@@ -975,7 +986,7 @@ if(REMOTE){                                       // пульт: спектр п
   tL=new Uint8Array(2048); tR=new Uint8Array(2048);
   $("#b-open").style.display="none";
 }
-applyFinish(); buildEq(); renderSources(); renderPl(); setTitle(); ui(); applyViz(); applyView(); drawRing(); loop();
+applyFinish(); buildEq(); renderSources(); renderPl(); setTitle(); ui(); applyViz(); applyGain(); applyView(); drawRing(); loop();
 if(NET){
   netConnect(); setNetBanner();
   if(PLAYER){
